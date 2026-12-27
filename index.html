@@ -734,7 +734,7 @@ function frame(now){
  if(net&&!host&&G&&!G.demo&&!G.over&&!film&&now-htAt>3000)txt('Waiting for the host. Their screen may be off.',VW/2,VH*.5,18);
  requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
-setInterval(()=>{if(!document.hidden||!net)return;const now=performance.now();let d=min(1.5,(now-last)/1000);if(d<.2)return;last=now;netTick(now);if(host&&G&&!G.demo&&!G.over)for(;d>0&&G;d-=1/60)sim(1/60)},250);
+setInterval(()=>{if(!net)return;const now=performance.now();let d=min(1.5,(now-last)/1000);if(d<.35)return;last=now;netTick(now);if(host&&G&&!G.demo&&!G.over)for(;d>0&&G;d-=1/60)sim(1/60)},250);
 
 /* ---------- screens ---------- */
 const scr=['home','local','online','lobby','results'];
