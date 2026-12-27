@@ -114,8 +114,8 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
 
 <script type="module">
 let THREE;
-try{THREE={...await import('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.min.js')}}
-catch{document.querySelector('#home p').textContent='The 3D engine could not load. Check the internet connection and reload this page.'}
+for(const u of['./lib/three.module.min.js','https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.min.js','https://unpkg.com/three@0.159.0/build/three.module.min.js']){try{THREE={...await import(u)};break}catch{}}
+if(!THREE){document.querySelector('#home p').textContent='The 3D engine could not load. Check the internet connection and reload this page.'}
 if(THREE){
 const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
 const {sin,cos,PI,abs,min,max,hypot,atan2,floor,random,pow}=Math;
@@ -783,7 +783,8 @@ async function claudeNet(code){
  const q=await room.join('swim-'+code.toLowerCase());
  return{set:o=>q.presence(o).catch(()=>{}),peers:()=>q.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.u).map(p=>p.presence),leave:()=>q.leave().catch(()=>{})}}
 async function peerNet(code,isHost){
- if(!window.Peer)await load(window.PEER_SRC||'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js');
+ if(!window.Peer)for(const u of window.PEER_SRC?[window.PEER_SRC]:['./lib/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'])try{await load(u);break}catch{}
+ if(!window.Peer)throw Error('Could not load the room service. Check the internet, then try again.');
  const pid='the-great-swim-'+code.toLowerCase(),all=new Map,conns=new Map,P=new Peer(isHost?pid:undefined,window.PEER_OPT||{});let up=null,mine=null;
  await new Promise((y,n)=>{const to=setTimeout(()=>n(Error('Could not reach the room. Check the code and the internet, then try again.')),15000);
   P.on('error',e=>{clearTimeout(to);n(Error(e.type==='peer-unavailable'?'No room with that code. Check it with the host.':e.type==='unavailable-id'?'That code is taken. Create the room again.':'Connection problem. Try again.'))});
