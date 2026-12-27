@@ -59,7 +59,15 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
 #tools{position:fixed;top:62px;right:10px;display:flex;gap:6px}#tools button{min-height:44px;padding:4px 12px;font-size:14px}
 .lefty #thr,.lefty #brk,.lefty #bd,.lefty #bi{right:auto}.lefty #thr{left:14px}.lefty #brk{left:114px}.lefty #bd{left:16px}.lefty #bi{left:112px}.lefty #wheel{left:auto;right:18px}
 @media(max-height:470px){#thr{height:92px;bottom:12px}#brk{bottom:12px}#bd{bottom:114px;width:78px;height:78px}#bi{bottom:102px;width:70px;height:70px}#wheel{width:124px;height:124px;bottom:14px}#tools{top:10px;right:112px}}
-#ctl{background:#14000a99;z-index:3}.seg{display:flex;gap:8px}.seg button{flex:1;padding:8px}.seg button[aria-pressed=true]{background:var(--ink);color:#3a0b18}
+#ctl{background:#14000a99;z-index:3}
+.meter{position:relative;height:16px;border-radius:8px;background:#fff3ea33;border:1px solid #fff3ea88}.meter i{position:absolute;top:-6px;left:50%;width:14px;height:26px;margin-left:-7px;border-radius:7px;background:#ffd76e}.meter::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:20px;background:#fff3ea}
+#tiltbar{position:fixed;left:20px;bottom:56px;width:170px;pointer-events:none;text-align:center;font-size:14px;font-weight:600}#tiltbar .meter{margin-top:12px}.lefty #tiltbar{left:auto;right:20px}
+#turn{position:fixed;inset:0;z-index:4;background:#1c0610f2;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}
+#turn div{width:64px;height:112px;border:5px solid #fff3ea;border-radius:12px;animation:turn 2.2s ease-in-out infinite}@keyframes turn{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#tut{position:fixed;z-index:2;top:112px;left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 32px));background:#1c0610e6;border-radius:12px;padding:14px 16px;display:grid;gap:8px;text-align:center}
+#tut b{font-size:20px;font-weight:600;line-height:1.2}#tut .row{justify-content:center}#tut button{min-height:44px}#tdots{display:flex;gap:6px;justify-content:center}#tdots i{width:22px;height:4px;border-radius:2px;background:#fff3ea40}#tdots i.y{background:#ffd76e}
+.pulse{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px #ffd76e55;border-color:#ffd76e}}
+@media(max-height:470px){#tut{top:62px;width:min(360px,calc(100vw - 400px));min-width:280px;padding:10px 12px;gap:6px}#tut b{font-size:17px}#tut small{font-size:13px}}.seg{display:flex;gap:8px}.seg button{flex:1;padding:8px}.seg button[aria-pressed=true]{background:var(--ink);color:#3a0b18}
 input[type=range]{padding:0;accent-color:#ffd9b0}
 #skip{position:fixed;right:16px;bottom:16px}
 claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
@@ -73,7 +81,7 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
   <p>About 200 million start. One reaches the egg. The rest stay in the condom and go in the ditch.</p>
   <button class="go" id="goLocal" disabled>Play on this laptop</button>
   <button id="goOnline" disabled>Play in a room, up to 10</button>
-  <button id="ctlhome">Controls</button>
+  <div class="row"><button id="how">How to play</button><button id="ctlhome">Controls</button></div>
   <small>Laptop: 1 to 4 players on one keyboard, split screen. Room: up to 10 players on any mix of Windows, Mac, Android and iPhone.</small>
   <label class="ck" for="shake"><input type="checkbox" id="shake">Camera shake and flashes</label>
   <label class="ck" for="voice"><input type="checkbox" id="voice">Narrator voice</label>
@@ -121,14 +129,18 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
 
 <div id="touch" hidden>
   <div id="wheel" aria-hidden="true"><svg viewBox="0 0 100 100"><g id="rim"><circle cx="50" cy="50" r="42" fill="#14000a66" stroke="#fff3ea" stroke-opacity=".85" stroke-width="8"/><path d="M50 50 L12 58 M50 50 L88 58 M50 50 V90" stroke="#fff3ea" stroke-opacity=".7" stroke-width="7"/><circle cx="50" cy="50" r="10" fill="#fff3ea"/><path d="M46 4 h8 v9 h-8z" fill="#ffd76e"/></g></svg></div>
+  <div id="tiltbar" hidden>Tilt to steer<div class="meter"><i id="tdot"></i></div></div>
   <button id="bi">No item</button><button id="bd">Boost</button><button id="brk">Brake</button><button id="thr">Swim<br>(hold)</button>
 </div>
 <div id="tools" hidden><button class="quiet" id="gear">Gear 2</button><button class="quiet" id="cam">View</button><button class="quiet" id="opt">Controls</button></div>
+<div id="turn" hidden><div></div><h2>Turn your phone sideways</h2><p>If the screen doesn't turn, switch off rotation lock on your phone.</p><button id="upright">Play upright</button></div>
+<div id="tut" hidden><div id="tdots"></div><b id="tt"></b><small id="ts"></small><div class="row"><button id="tskip">Skip tutorial</button><button class="go" id="tnext" hidden>Start a race</button></div></div>
 <div class="screen" id="ctl" hidden><div class="panel">
   <h2>Controls</h2>
   <p>Steering on phones</p>
   <div class="seg" id="mode"><button data-m="wheel">Wheel</button><button data-m="tilt">Tilt</button><button data-m="stick">Stick</button></div>
   <p id="mnote" role="status"></p>
+  <div class="meter" id="tmeter" hidden><i id="tdot2"></i></div>
   <label for="sens">Steering strength</label><input type="range" id="sens" min="0.5" max="2" step="0.1">
   <button id="centre">Set this as straight ahead</button>
   <label class="ck" for="auto"><input type="checkbox" id="auto">Swim forward by itself</label>
@@ -242,7 +254,7 @@ function music(y){const want=film?(film.t<FE?'birth':'ditch'):G&&!G.demo&&!G.ove
   else if(mode==='ditch'&&b%8===0)note(hz(c[0]-24),mT,q*8,.16,'triangle',.02);
   mS++;mT+=q}}
 const REC={};let recAsked=false,recM=null,vox=null,pend=null;
-async function loadRec(){if(recAsked)return;recAsked=true;try{const r=await fetch('audio/manifest.json');if(!r.ok)return;const m=await r.json(),F=(Array.isArray(m.files)?m.files:[]).filter(n=>/^[a-z0-9]{1,12}$/.test(n));await Promise.all(F.map(async n=>{try{const q=await fetch('audio/'+n+'.mp3');if(q.ok)REC[n]=await ac.decodeAudioData(await q.arrayBuffer())}catch{}}))}catch{}}
+async function loadRec(){if(recAsked)return;recAsked=true;try{const r=await fetch('audio/manifest.json');if(!r.ok)return;const m=await r.json(),F=(Array.isArray(m.files)?m.files:[]).filter(n=>/^[a-z0-9]{1,12}$/.test(n));const first=['theme','s0','race','s1','s2','deep','s3'],rk=n=>{const i=first.indexOf(n);return i<0?99:i};F.sort((p,q)=>rk(p)-rk(q));for(const n of F)try{const q=await fetch('audio/'+n+'.mp3');if(!q.ok)continue;let b=await ac.decodeAudioData(await q.arrayBuffer());if(phone&&b.numberOfChannels>1){const m=ac.createBuffer(1,b.length,b.sampleRate),o=m.getChannelData(0),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<o.length;i++)o[i]=(l[i]+r[i])/2;b=m}REC[n]=b}catch{}}catch{}}
 function recMusic(mode,y){const now=ac.currentTime;if(recM?.mode!==mode){if(recM){const o=recM;o.g.gain.setTargetAtTime(0,now,.25);o.src.stop(now+1.5);recM=null}if(REC[mode]){const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=REC[mode];src.loop=true;f.type='lowpass';g.gain.value=0;g.gain.setTargetAtTime(.62,now,.3);src.connect(f).connect(g).connect(bus.rec);src.start();recM={mode,src,f,g}}}
  if(recM){const k=mode==='race'?clamp(y/ST[4].y,0,1):1;recM.f.frequency.setTargetAtTime(mode==='theme'?9000:lerp(1800,18000,k),now,.5);if(mode==='race'||mode==='deep')recM.src.playbackRate.setTargetAtTime(lerp(.98,1.03,k),now,1)}return!!recM}
 const duck=on=>{if(!ac)return;const n=ac.currentTime;bus.mus.gain.setTargetAtTime(on?.22:.55,n,on?.1:.4);bus.rec.gain.setTargetAtTime(on?.35:1,n,on?.1:.4)};
@@ -325,7 +337,7 @@ function step(r,dt){
  if(r.out>0){r.out-=dt;if(r.out<=0){r.y=r.to;if(r.tx0){r.x=r.tx0;r.tx0=0}const c=chan(r.x,r.y);r.x=clamp(r.x,c[0]+20,c[1]-20);r.vx=r.vy=0;r.hp=C.hp;r.inv=1.8}return}
  const inp=t<0?{x:0,y:0}:r.ctl==='bot'?bot(r,dt):input(r.ctl);
  let ix=inp.x,iy=inp.y;if(inp.a&&hypot(ix,iy)<.15)iy=1;const gr=r.ctl==='solo'?gear:2,brake=iy<-.3;if(r.ctl==='solo'&&opt.aitem&&r.item&&!r.rev)use(r);if(r.rev>0){ix=-ix;iy=-iy}
- const S=stage(r.y);if(S>r.st){r.st=S;r.stT=t;if(!G.demo&&r.ctl!=='bot'&&S>(G.told??-1)){G.told=S;tell(ST[S].n+'. '+ST[S].j,false,'s'+S)}if(S)sfx('stage',r)}
+ const S=stage(r.y);if(S>r.st){r.st=S;r.stT=t;if(!G.demo&&!G.tut&&r.ctl!=='bot'&&S>(G.told??-1)){G.told=S;tell(ST[S].n+'. '+ST[S].j,false,'s'+S)}if(S)sfx('stage',r)}
  r.en=min(100,r.en+dt*(S>=6?38:16)*[0,1.4,1,.75][gr]);
  // holding boost keeps it burning, rests when empty, and starts again by itself; it also wriggles out of crypts
  r.hb=inp.a&&r.pa?(r.hb||0)+dt:0;if(r.trap>0&&r.hb>0)r.trap-=dt*1.3;
@@ -411,24 +423,37 @@ function pad(n){const p=pads()[n];if(!p)return{x:0,y:0,a:false,i:false};let x=p.
 function input(k,m){
  const hit=c=>{const t=tap.delete(c);return down.has(c)||t};
  if(k==='solo'){const a=input(0,1),b=input(1,1),p=pad(0),boost=btn.a||btn.ta||p.a||hit('Space')||a.a||b.a;let x=a.x+b.x+p.x,y=a.y+b.y+p.y;
-  if(!$('touch').hidden){const go=btn.t||boost||opt.auto;if(opt.mode==='stick'){x+=joy.x;y+=btn.b?-.9:joy.id===null?(go?1:.35):go?max(joy.y,.6):joy.y}else{x+=clamp((opt.mode==='tilt'?tiltSteer():joy.x)*opt.sens,-1,1)*1.35;y+=btn.b?-.9:go?1:.35}}
+  if(!$('touch').hidden){const go=btn.t||boost||opt.auto;if(opt.mode==='stick'){x+=joy.x;y+=btn.b?-.9:joy.id===null?(go?1:.35):go?max(joy.y,.6):joy.y}else{x+=clamp((opt.mode==='tilt'&&joy.id===null?tiltSteer():joy.x)*opt.sens,-1,1)*1.35;y+=btn.b?-.9:go?1:.35}}
   const q={x:clamp(x,-1.35,1.35),y:clamp(y,-1,1),a:boost,i:a.i||b.i||p.i||btn.i||btn.ti};btn.ta=btn.ti=false;return q}
  const K=KEYS[k],h=c=>hit(c)?1:0,p=m?{x:0,y:0}:pad(k);return{x:clamp(h(K.r)-h(K.l)+p.x,-1,1),y:clamp(h(K.u)-h(K.d)+p.y,-1,1),a:!!h(K.a)||!!p.a,i:!!h(K.i)||!!p.i}}
 const opt={mode:store('mode')||'wheel',sens:+(store('sens')||1),auto:store('auto')==='1',aitem:store('aitem')==='1',lefty:store('lefty')==='1'};let camV=+(store('cam')||0)%3,gear=2;
-cv.addEventListener('pointerdown',e=>{if(joy.id===null&&opt.mode!=='tilt'){const half=e.clientX<innerWidth/2;if(opt.mode==='wheel'&&half===opt.lefty)return;joy.id=e.pointerId;joy.sx=joy.px=e.clientX;joy.sy=joy.py=e.clientY}});
-addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let x=e.clientX-joy.sx,y=e.clientY-joy.sy;if(opt.mode==='wheel'){joy.x=clamp(x/62,-1,1);if(abs(x)>62)joy.sx=e.clientX-62*Math.sign(x);return}const d=hypot(x,y);if(d>46){joy.sx+=x*(1-46/d);joy.sy+=y*(1-46/d);x*=46/d;y*=46/d}joy.x=x/46;joy.y=-y/46});
+cv.addEventListener('pointerdown',e=>{if(joy.id===null){const half=e.clientX<innerWidth/2;if(opt.mode!=='stick'&&half===opt.lefty)return;joy.id=e.pointerId;joy.sx=joy.px=e.clientX;joy.sy=joy.py=e.clientY}});
+addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let x=e.clientX-joy.sx,y=e.clientY-joy.sy;if(opt.mode!=='stick'){joy.x=clamp(x/62,-1,1);if(abs(x)>62)joy.sx=e.clientX-62*Math.sign(x);return}const d=hypot(x,y);if(d>46){joy.sx+=x*(1-46/d);joy.sy+=y*(1-46/d);x*=46/d;y*=46/d}joy.x=x/46;joy.y=-y/46});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}});
 // held buttons keep working when the thumb slides off them
 for(const[id,k,t]of[['thr','t'],['brk','b'],['bd','a','ta'],['bi','i','ti']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();btn[k]=true;if(t)btn[t]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{btn[k]=false;b.classList.remove('on')})}
 // tilt: the way the phone is held when the race starts counts as straight ahead
-const tilt={v:0,z:null,on:false,seen:0};
-const tiltZero=()=>{tilt.z=null};
-function onTilt(e){if(e.beta==null||e.gamma==null)return;tilt.seen=performance.now();const a=(screen.orientation?.angle??window.orientation??0);tilt.v=a===90?e.beta:a===270||a===-90?-e.beta:a===180?-e.gamma:e.gamma;tilt.z??=tilt.v}
-const tiltSteer=()=>{if(tilt.z===null)return 0;const d=tilt.v-tilt.z,m=max(0,abs(d)-1.5);return clamp(Math.sign(d)*m/20,-1,1)};
-async function setMode(m,ask){if(m==='tilt'){if(!('DeviceOrientationEvent'in window)){$('mnote').textContent='This device has no tilt sensor. Using the wheel.';m='wheel'}else{try{if(ask&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw 0;if(!tilt.on){tilt.on=true;addEventListener('deviceorientation',onTilt)}$('mnote').textContent='Tilt the phone left and right like a steering wheel.';if(ask)setTimeout(()=>{if(opt.mode==='tilt'&&!tilt.seen){$('mnote').textContent='No tilt signal on this device. Using the wheel.';setMode('wheel',0,1)}},1800)}catch{$('mnote').textContent='Motion access was not allowed. Using the wheel.';m='wheel'}}}
+const tilt={v:0,z:null,on:false,seen:0,mo:0},ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),phone=matchMedia('(pointer:coarse)').matches;
+const tiltZero=()=>{tilt.z=null},ang=()=>((screen.orientation?.angle??window.orientation??0)+360)%360;
+const feed=v=>{if(!Number.isFinite(v))return;const now=performance.now();tilt.v=tilt.seen?lerp(tilt.v,v,.35):v;tilt.seen=now;tilt.z??=v};
+// which way is down, seen from the screen: works lying flat or held upright, with or without a gyro
+function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;const k=ios?-1:1,x=g.x*k,y=g.y*k,z=(g.z||0)*k,m=hypot(x,y,z);if(m<4)return;const a=ang(),sx=a===90?-y:a===270?y:a===180?-x:x;tilt.mo=performance.now();feed(Math.asin(clamp(-sx/m,-1,1))*180/PI)}
+function onTilt(e){if(e.beta==null||e.gamma==null||performance.now()-tilt.mo<1000&&tilt.mo)return;const a=ang();feed(a===90?e.beta:a===270?-e.beta:a===180?-e.gamma:e.gamma)}
+const tiltSteer=()=>{if(tilt.z===null)return 0;const d=tilt.v-tilt.z,m=max(0,abs(d)-1.5);return clamp(Math.sign(d)*m/18,-1,1)};
+const NOTILT='No tilt signal yet. In Chrome: tap the icon left of the address, then Permissions, then allow Motion sensors. If you opened this inside WhatsApp or Instagram, open it in Chrome or Safari. Until then, slide your thumb on the left side to steer.';
+async function setMode(m,ask){
+ if(m==='tilt'){let ok=true;if(ask){const q=[window.DeviceMotionEvent,window.DeviceOrientationEvent].filter(c=>c?.requestPermission).map(c=>c.requestPermission().catch(()=>'denied'));if(q.length)ok=(await Promise.all(q)).includes('granted')}
+  if(!tilt.on){tilt.on=true;addEventListener('devicemotion',onMotion);addEventListener('deviceorientation',onTilt)}
+  $('mnote').textContent=ok?'Tilt the phone left and right. The yellow dot should move.':'Motion access was not allowed. Reload the page and choose Allow, or slide your thumb to steer.';
+  if(ask&&ok)setTimeout(()=>{if(opt.mode==='tilt'&&!tilt.seen)$('mnote').textContent=NOTILT},2500)}
  else if(ask)$('mnote').textContent=m==='wheel'?'Slide your thumb left and right on the wheel side of the screen.':'Drag anywhere to swim in that direction.';
  opt.mode=m;store('mode',m);tiltZero();ctlDraw()}
-function ctlDraw(){for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===opt.mode);$('sens').value=opt.sens;for(const k of['auto','aitem','lefty'])$(k).checked=opt[k];document.body.classList.toggle('lefty',opt.lefty);$('centre').hidden=opt.mode!=='tilt';$('wheel').hidden=opt.mode==='stick'}
+addEventListener('orientationchange',()=>setTimeout(tiltZero,500));screen.orientation?.addEventListener?.('change',()=>setTimeout(tiltZero,400));
+// full screen and sideways: must be asked for from a tap
+async function goLand(){if(!phone)return;try{if(!document.fullscreenElement)await(document.documentElement.requestFullscreen?.({navigationUI:'hide'})??document.documentElement.webkitRequestFullscreen?.())}catch{}try{await screen.orientation?.lock?.('landscape')}catch{}}
+let upright=false;const tall=()=>innerHeight>innerWidth;$('upright').onclick=()=>{upright=true;$('turn').hidden=true};
+for(const b of['goLocal','goOnline','create','join','lstart','rstart','again','how'])$(b).addEventListener('click',goLand);
+function ctlDraw(){for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===opt.mode);$('sens').value=opt.sens;for(const k of['auto','aitem','lefty'])$(k).checked=opt[k];document.body.classList.toggle('lefty',opt.lefty);$('centre').hidden=opt.mode!=='tilt';$('wheel').hidden=opt.mode!=='wheel';$('tiltbar').hidden=opt.mode!=='tilt';$('tmeter').hidden=opt.mode!=='tilt'}
 $('mode').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m,true)};$('sens').oninput=e=>{opt.sens=+e.target.value;store('sens',opt.sens)};for(const k of['auto','aitem','lefty'])$(k).onchange=e=>{opt[k]=e.target.checked;store(k,opt[k]?1:0);ctlDraw()};
 $('centre').onclick=()=>{tiltZero();$('mnote').textContent='Done. This is straight ahead now.'};
 $('opt').onclick=$('ctlhome').onclick=()=>{$('mnote').textContent='';ctlDraw();$('ctl').hidden=false};$('ctldone').onclick=()=>$('ctl').hidden=true;
@@ -682,7 +707,7 @@ function hud(r,x,w,t,S){
  txt(String(p),x+16,top+24,56*z,'#fff3ea','left',300);g.font=`300 ${56*z}px Figtree`;const nw=g.measureText(String(p)).width;txt('of '+ord.length,x+24+nw,top+34*z,16*z,'#ffd9c8','left');
  const bar=(y,v,c,l)=>{const w0=w<220;g.fillStyle='#fff3';g.fillRect(x+17,y,110*z,4);g.fillStyle=c;g.fillRect(x+17,y,110*z*clamp(v,0,1),4);txt(l,x+17+118*z,y+2,w0?11:14,'#ffe9de','left')};
  bar(top+66*z,r.hp/CH[r.c].hp,'#ff8f86','Membrane');bar(top+86*z,r.en/100,'#ffd76e','Boost');
- if(r.ctl==='solo'&&!$('touch').hidden){const b=$('bi');if(b.dataset.k!==String(r.item)){b.dataset.k=r.item;b.textContent=BTN[r.item];b.classList.toggle('has',!!r.item)}$('rim').setAttribute('transform','rotate('+(clamp((opt.mode==='tilt'?tiltSteer():joy.x)*opt.sens,-1,1)*95).toFixed(1)+' 50 50)')}
+ if(r.ctl==='solo'&&!$('touch').hidden){const b=$('bi');if(b.dataset.k!==String(r.item)){b.dataset.k=r.item;b.textContent=BTN[r.item];b.classList.toggle('has',!!r.item)}$('rim').setAttribute('transform','rotate('+(clamp(joy.x*opt.sens,-1,1)*95).toFixed(1)+' 50 50)')}
  if(r.item){const k=$('touch').hidden?KEYS[r.ctl==='solo'?0:r.ctl]?.i.replace('Key','').replace('Slash','/').replace('Numpad','Num '):'';txt(ITEMS[r.item]+(k?' ('+k+')':''),x+17,top+(w<220?116:112)*z,17*z,'#ffd76e','left')}
  const a=VH*.24,b=VH*.68,sx=x+w-18;g.fillStyle='#fff4';g.fillRect(sx-1,a,2,b-a);for(const s of ST){g.fillRect(sx-5,lerp(b,a,s.y/EGG.y),10,1)}circ(sx,a,6);g.fillStyle='#ffcf8a';g.fill();for(const q of[...ord].reverse()){circ(sx,lerp(b,a,clamp(q.y/EGG.y,0,1)),q===r?6:4);g.fillStyle=COL[q.i%11];g.fill()}
  const e=t-r.stT;if(r.st>=0&&e<5.2&&t>=0){g.globalAlpha=min(1,e*2.5,(5.2-e)*1.6);F(16*z,500);const sh=VH<470||!$('touch').hidden,ls=wrap(ST[r.st].j,VH<470?max(200,w-($('touch').hidden?400:470)):min(w-60,520)),bh=(44+ls.length*22)*z,yy=VH<470?8:sh?VH*.29:VH-bh-($('touch').hidden?22:140);if(!sh){const gr=g.createLinearGradient(0,yy-30,0,yy+bh);gr.addColorStop(0,'#14000a00');gr.addColorStop(.3,'#14000aaa');gr.addColorStop(1,'#14000aaa');g.fillStyle=gr;g.fillRect(x,yy-30,w,VH-yy+30)}const cxx=VH<470&&!$('touch').hidden?x+80+(w-420)/2:x+w/2;txt(ST[r.st].n,cxx,yy+16*z,27*z,'#fff3ea','center',400);ls.forEach((l,i)=>txt(l,cxx,yy+(46+i*22)*z,16*z,'#ffdccb','center',500));g.globalAlpha=1}
@@ -813,6 +838,8 @@ function frame(now){
  const dt=min(.1,(now-last)/1000);last=now;
  if(net)netTick(now);
  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,VW,VH);slow=lerp(slow,dt,.03);if(slow>.03&&Q>.7&&now-lastQ>2500){Q=max(.7,Q*.82);lastQ=now;fit()}
+ if(opt.mode==='tilt'){const p=(50+clamp((joy.id===null?tiltSteer():joy.x)*opt.sens,-1,1)*46).toFixed(1)+'%';$('tdot').style.left=$('tdot2').style.left=p}
+ $('turn').hidden=!(phone&&tall()&&!upright&&G&&!G.demo&&!film&&$('results').hidden);tutTick(dt);
  ambience(dt);if(G){G.now=(G.now||0)+dt;stepBursts(dt);for(const r of G.racers){if(r.tr>0)r.tr=max(0,r.tr-dt*1.6);if(r.fl>0)r.fl=max(0,r.fl-dt)}}
  if(film)drawFilm(dt);
  else if(G){acc+=dt;let n=0;while(acc>=1/60&&n++<6){sim(1/60);acc-=1/60;if(!G)break}if(n>6)acc=0;
@@ -829,7 +856,7 @@ setInterval(()=>{if(!net)return;const now=performance.now();let d=min(1.5,(now-l
 /* ---------- screens ---------- */
 const scr=['home','local','online','lobby','results'];
 const show=id=>{for(const s of scr)$(s).hidden=s!==id;$('quit').hidden=!!id;{const race=!id&&!film&&G&&!G.demo;$('touch').hidden=!(race&&matchMedia('(pointer:coarse)').matches);$('tools').hidden=!race;if(!race)$('ctl').hidden=true;else tiltZero()}document.querySelector('claude-share').hidden=!id;$('skip').hidden=!film;if(id&&!matchMedia('(pointer:coarse)').matches)[...$(id).querySelectorAll('button.go')].find(b=>!b.hidden)?.focus({preventScroll:true})};
-function begin(seed,racers,demo){build(seed);build3();G={t:demo?0:-3.4,racers,ev:[],pud:[],seen:new Set,demo,rid:seed};film=null;joy.x=joy.y=0;btn.a=btn.i=btn.t=btn.b=btn.ta=btn.ti=false;setGear(2);down.clear();tap.clear()}
+function begin(seed,racers,demo,tu){if(!tu&&tut)endTut();build(seed);if(tu){W.o=W.o.filter(o=>o.y>2950&&o.k!=='sign');for(let y=800;y<2600;y+=300)for(const x of[230,320,410])W.o.push({k:'box',x,y,r:20,p:x+y});W.o.forEach((o,n)=>o.n=n)}build3();G={tut:!!tu,t:demo?0:-3.4,racers,ev:[],pud:[],seen:new Set,demo,rid:seed};film=null;joy.x=joy.y=0;btn.a=btn.i=btn.t=btn.b=btn.ta=btn.ti=false;setGear(2);down.clear();tap.clear()}
 let dn=0;function demo(){begin(floor(random()*1e9),[0,1,2,3].map(i=>mk('d'+i,CH[i].n,i,i,'bot')),true);const y=[15500,8950,300][dn++%3];G.racers.forEach((r,i)=>{r.y=y+i%2*70+i*20;r.st=stage(y)})}
 function finish(ids){
  G.over=true;const all=[...G.racers].sort((a,b)=>prog(b)-prog(a)),win=all.filter(r=>ids.includes(r.id)),lose=all.filter(r=>!ids.includes(r.id));
@@ -844,9 +871,24 @@ function results(win,lose){
  const can=!net||host;$('again').hidden=!can;$('wait2').hidden=can;show('results')}
 $('again').onclick=()=>net?hostStart():localStart();
 for(const b of document.querySelectorAll('[data-home]'))b.onclick=home;$('quit').onclick=home;
-function home(){hush();leave();film=null;demo();show('home')}
+function home(){hush();endTut();leave();film=null;demo();show('home')}
 
-let cnt=2;const lp=[0,1,2,3].map(i=>({n:store('p'+i)||'Player '+(i+1),c:+(store('c'+i)??i)%4}));
+const touchUI=()=>!$('touch').hidden;
+const TUT=[
+ {b:'thr',t:()=>touchUI()?'Hold Swim to move':'Hold W or the Up arrow to swim',s:'Let go and you only drift.',ok:(r,d,m)=>(m.n=r.vy>170?(m.n||0)+d:0)>.7},
+ {b:'wheel',t:()=>!touchUI()?'Steer with A and D, or the arrows':opt.mode==='tilt'?'Tilt your phone left, then right':opt.mode==='stick'?'Drag your thumb left, then right':'Slide your thumb on the wheel, left then right',s:'Keep swimming while you steer.',ok:(r,d,m)=>{if(r.vx<-80)m.l=1;if(r.vx>80)m.r=1;return m.l&&m.r}},
+ {b:'bd',t:()=>touchUI()?'Now hold Boost':'Now hold E or Space to boost',s:'It burns the yellow bar, rests, then starts again by itself.',ok:(r,d,m)=>(m.n=(m.n||0)+(r.bn?d:0))>.9},
+ {b:'',t:()=>'Swim through a glowing cluster',s:'Each one gives you an item.',ok:r=>r.item>0},
+ {b:'bi',t:()=>touchUI()?'Tap the yellow item button':'Press Q to use your item',s:'Speed, shield, a mucus trap, or a shock for the rival ahead.',ok:r=>r.item===0},
+ {b:'brk',t:()=>touchUI()?'Hold Brake to stop and reverse':'Hold S or the Down arrow to reverse',s:'Brake while steering for a sharp turn.',ok:(r,d,m)=>(m.n=r.vy<-60?(m.n||0)+d:0)>.4},
+ {b:'',end:1,t:()=>'You are ready!',s:'Yellow clouds are acid. Clear bubbles heal you. Spiky white cells eat you. At the egg, ram it together, then be the first one in.',ok:()=>false}];
+let tut=null;
+function startTut(){const r=mk('p0',lp[0].n.trim()||'You',lp[0].c,0,'solo');begin(4242,[r],false,true);G.t=0;r.st=0;tut={i:-1,m:{},w:0};show('');$('tut').hidden=false;document.activeElement?.blur();tutStep()}
+function tutStep(){tut.i++;tut.m={};const q=TUT[tut.i];$('tt').textContent=q.t();$('ts').textContent=q.s;$('tdots').innerHTML=TUT.map((_,i)=>'<i class="'+(i<=tut.i?'y':'')+'"></i>').join('');$('tnext').hidden=!q.end;$('tskip').hidden=!!q.end;for(const b of['thr','wheel','bd','bi','brk'])$(b).classList.toggle('pulse',b===q.b);if(tut.i)sfx('stage');if(q.end)store('tut',1)}
+function endTut(){tut=null;$('tut').hidden=true;for(const b of['thr','wheel','bd','bi','brk'])$(b).classList.remove('pulse')}
+function tutTick(dt){if(!tut)return;if(!G||!G.tut){endTut();return}const r=G.racers[0];if(!$('turn').hidden)return;if(r.y>2650){r.y=420;r.cam=null;r.got.clear()}if(tut.w>0){tut.w-=dt;if(tut.w<=0)tutStep();return}if(TUT[tut.i].ok(r,dt,tut.m)){tut.w=.7;$('tt').textContent='Good!';$('ts').textContent='';for(const b of['thr','wheel','bd','bi','brk'])$(b).classList.remove('pulse')}}
+$('tskip').onclick=()=>{store('tut',1);endTut();cnt=1;localStart()};$('tnext').onclick=()=>{endTut();cnt=1;localStart()};$('how').onclick=startTut;
+let cnt=phone?1:2;const lp=[0,1,2,3].map(i=>({n:store('p'+i)||'Player '+(i+1),c:+(store('c'+i)??i)%4}));
 function drawLocal(){
  $('counts').innerHTML=[1,2,3,4].map(n=>`<button style="flex-basis:60px" data-n="${n}" class="${n===cnt?'go':'quiet'}" aria-pressed="${n===cnt}">${n}</button>`).join('');
  $('pls').innerHTML=lp.slice(0,cnt).map((p,i)=>`<div class="pl"><i style="background:${COL[i]}"></i><input id="ln${i}" maxlength="12" value="${esc(p.n)}" aria-label="Player ${i+1} name"><select id="lc${i}" aria-label="Player ${i+1} swimmer">${CH.map((c,k)=>`<option value="${k}" ${k===p.c?'selected':''}>${c.n}</option>`).join('')}</select><small>${KEYS[i].t}</small></div>`).join('')}
@@ -854,7 +896,7 @@ $('counts').onclick=e=>{const n=+e.target.dataset.n;if(n){cnt=n;drawLocal()}};
 $('pls').oninput=e=>{const i=+e.target.id.slice(2);if(e.target.id[1]==='n'){lp[i].n=e.target.value;store('p'+i,e.target.value)}else{lp[i].c=+e.target.value;store('c'+i,e.target.value)}};
 function localStart(){const R=lp.slice(0,cnt).map((p,i)=>mk('p'+i,p.n.trim()||'Player '+(i+1),p.c,i,cnt===1?'solo':i));
  if($('lbots').checked||cnt===1)for(let i=cnt;i<4;i++)R.push(mk('b'+i,BOT[i],i,i,'bot'));begin(floor(random()*1e9),R,false);show('');document.activeElement?.blur()}
-$('goLocal').onclick=()=>{drawLocal();show('local')};$('lstart').onclick=localStart;
+$('goLocal').onclick=()=>{drawLocal();show('local')};$('lstart').onclick=()=>cnt===1&&!store('tut')?startTut():localStart();if(phone){$('goLocal').textContent='Play on this phone';$('counts').hidden=true}
 
 /* ---------- online rooms ----------
    One small interface, two carriers: Claude's live room on the published page,
