@@ -47,8 +47,20 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
 #msg{color:var(--warm);font-weight:600}
 #mute{position:fixed;top:10px;right:10px;font-size:14px;min-height:44px;padding:4px 14px}
 #quit{position:fixed;top:10px;left:10px;font-size:14px;min-height:44px;padding:4px 14px}
-#touch button{position:fixed;width:92px;height:92px;border-radius:50%;padding:0;font-size:17px;right:18px;bottom:26px;touch-action:none;background:#fff3ea2e;border-color:#fff3ea99;color:var(--ink)}
-#touch #bi{right:124px;bottom:20px;width:76px;height:76px;font-size:15px}
+#touch button{position:fixed;padding:0;touch-action:none;background:#fff3ea26;border-color:#fff3ea99;color:var(--ink);font-size:15px;line-height:1.1;-webkit-touch-callout:none}
+#touch button.on{background:#fff3ea;color:#3a0b18}
+#thr{right:14px;bottom:20px;width:92px;height:112px;border-radius:18px;font-size:19px!important}
+#brk{right:114px;bottom:20px;width:70px;height:82px;border-radius:16px}
+#bd{right:16px;bottom:144px;width:86px;height:86px;border-radius:50%;font-size:17px!important}
+#bi{right:112px;bottom:114px;width:78px;height:78px;border-radius:50%;font-size:13px!important}
+#bi:not(.has){opacity:.45}#bi.has{background:#ffd76e;color:#3a0b18;border-color:#fff}
+#wheel{position:fixed;left:18px;bottom:22px;width:150px;height:150px;touch-action:none;pointer-events:none}
+#wheel svg{width:100%;height:100%;display:block}
+#tools{position:fixed;top:62px;right:10px;display:flex;gap:6px}#tools button{min-height:44px;padding:4px 12px;font-size:14px}
+.lefty #thr,.lefty #brk,.lefty #bd,.lefty #bi{right:auto}.lefty #thr{left:14px}.lefty #brk{left:114px}.lefty #bd{left:16px}.lefty #bi{left:112px}.lefty #wheel{left:auto;right:18px}
+@media(max-height:470px){#thr{height:92px;bottom:12px}#brk{bottom:12px}#bd{bottom:114px;width:78px;height:78px}#bi{bottom:102px;width:70px;height:70px}#wheel{width:124px;height:124px;bottom:14px}#tools{top:10px;right:112px}}
+#ctl{background:#14000a99;z-index:3}.seg{display:flex;gap:8px}.seg button{flex:1;padding:8px}.seg button[aria-pressed=true]{background:var(--ink);color:#3a0b18}
+input[type=range]{padding:0;accent-color:#ffd9b0}
 #skip{position:fixed;right:16px;bottom:16px}
 claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
 </style>
@@ -61,6 +73,7 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
   <p>About 200 million start. One reaches the egg. The rest stay in the condom and go in the ditch.</p>
   <button class="go" id="goLocal" disabled>Play on this laptop</button>
   <button id="goOnline" disabled>Play in a room, up to 10</button>
+  <button id="ctlhome">Controls</button>
   <small>Laptop: 1 to 4 players on one keyboard, split screen. Room: up to 10 players on any mix of Windows, Mac, Android and iPhone.</small>
   <label class="ck" for="shake"><input type="checkbox" id="shake">Camera shake and flashes</label>
   <label class="ck" for="voice"><input type="checkbox" id="voice">Narrator voice</label>
@@ -106,7 +119,24 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
   <button class="quiet" data-home>Leave</button>
 </div></div>
 
-<div id="touch" hidden><button id="bi">Item</button><button class="go" id="bd">Dash</button></div>
+<div id="touch" hidden>
+  <div id="wheel" aria-hidden="true"><svg viewBox="0 0 100 100"><g id="rim"><circle cx="50" cy="50" r="42" fill="#14000a66" stroke="#fff3ea" stroke-opacity=".85" stroke-width="8"/><path d="M50 50 L12 58 M50 50 L88 58 M50 50 V90" stroke="#fff3ea" stroke-opacity=".7" stroke-width="7"/><circle cx="50" cy="50" r="10" fill="#fff3ea"/><path d="M46 4 h8 v9 h-8z" fill="#ffd76e"/></g></svg></div>
+  <button id="bi">No item</button><button id="bd">Boost</button><button id="brk">Brake</button><button id="thr">Swim<br>(hold)</button>
+</div>
+<div id="tools" hidden><button class="quiet" id="gear">Gear 2</button><button class="quiet" id="cam">View</button><button class="quiet" id="opt">Controls</button></div>
+<div class="screen" id="ctl" hidden><div class="panel">
+  <h2>Controls</h2>
+  <p>Steering on phones</p>
+  <div class="seg" id="mode"><button data-m="wheel">Wheel</button><button data-m="tilt">Tilt</button><button data-m="stick">Stick</button></div>
+  <p id="mnote" role="status"></p>
+  <label for="sens">Steering strength</label><input type="range" id="sens" min="0.5" max="2" step="0.1">
+  <button id="centre">Set this as straight ahead</button>
+  <label class="ck" for="auto"><input type="checkbox" id="auto">Swim forward by itself</label>
+  <label class="ck" for="aitem"><input type="checkbox" id="aitem">Use items by itself</label>
+  <label class="ck" for="lefty"><input type="checkbox" id="lefty">Left-handed buttons</label>
+  <small id="keyhelp">Laptop: W or Up swims, S brakes, A and D steer, hold E or Space to boost, Q uses the item, 1 2 3 change gear, C changes the view.</small>
+  <button class="go" id="ctldone">Done</button>
+</div></div>
 <button class="quiet" id="quit" hidden>Quit</button>
 <button id="skip" hidden>Skip</button>
 <button class="quiet" id="mute" aria-pressed="false">Sound on</button>
@@ -132,10 +162,10 @@ const CH=[
 const COL=['#ffc94d','#56d4ff','#7dee8a','#ff7d52','#e08cff','#ff6f91','#38e0c4','#8fa2ff','#c8e64a','#d9a27a','#f4f4ff'];
 const BOT=['Ravi','Arjun','Dev','Kumar','Imran'];
 const KEYS=[
- {u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',a:'KeyE',i:'KeyQ',t:'Move W A S D, dash E, item Q'},
- {u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',a:'Period',i:'Slash',t:'Move with arrows, dash . (full stop), item /'},
- {u:'KeyI',d:'KeyK',l:'KeyJ',r:'KeyL',a:'KeyO',i:'KeyU',t:'Move I J K L, dash O, item U'},
- {u:'Numpad8',d:'Numpad5',l:'Numpad4',r:'Numpad6',a:'Numpad9',i:'Numpad7',t:'Number pad 8 4 5 6, dash 9, item 7'}];
+ {u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',a:'KeyE',i:'KeyQ',t:'Move W A S D, hold E to boost, item Q'},
+ {u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',a:'Period',i:'Slash',t:'Move with arrows, hold . (full stop) to boost, item /'},
+ {u:'KeyI',d:'KeyK',l:'KeyJ',r:'KeyL',a:'KeyO',i:'KeyU',t:'Move I J K L, hold O to boost, item U'},
+ {u:'Numpad8',d:'Numpad5',l:'Numpad4',r:'Numpad6',a:'Numpad9',i:'Numpad7',t:'Number pad 8 4 5 6, hold 9 to boost, item 7'}];
 
 /* ---------- course: real order of the journey ---------- */
 const ST=[
@@ -143,9 +173,9 @@ const ST=[
  {y:3000,n:'Acid zone',j:'Lactobacilli keep the pH near 4. It kills most sperm within hours. Clear droplets of semen buffer it.'},
  {y:5700,n:'Fornix',j:'The pockets around the cervix are dead ends. The opening is in the centre.'},
  {y:6500,n:'Cervical canal',j:'Mucus fibres block the way except for one moving gap. Side crypts trap sperm.'},
- {y:8700,n:'Uterus',j:'Neutrophils engulf sperm. Dashing draws them in. Contractions carry you up or push you back.'},
+ {y:8700,n:'Uterus',j:'Neutrophils engulf sperm. Boosting draws them in. Contractions carry you up or push you back.'},
  {y:11900,n:'Uterine tubes',j:'Only one side ovulated this month. Follow the golden progesterone trail.'},
- {y:14500,n:'Ampulla',j:'Cilia beat back toward the uterus. Your tail is now hyperactivated, so Dash refills fast.'},
+ {y:14500,n:'Ampulla',j:'Cilia beat back toward the uterus. Your tail is now hyperactivated, so Boost refills fast.'},
  {y:16300,n:'The egg',j:'Break through the zona pellucida together. Only the first one through fertilises.'}];
 const T0=11900,T1=14500,END=17330,EGG={x:320,y:16960,r:120,s:152};
 const M1=[[-900,120,520],[0,120,520],[500,95,545],[1400,130,560],[2200,80,500],[3000,100,540],[3600,60,580],[5200,60,580],[5700,90,550],[6100,40,600],[6460,40,600],[6500,235,405],[7000,185,370],[7500,260,455],[8000,175,370],[8500,240,410],[8700,235,405],[9500,45,595],[11000,30,610],[T0,30,610]];
@@ -272,10 +302,10 @@ const cracked=()=>G.t>330||G.racers.reduce((a,r)=>a+r.hit,0)>=need();
 const crackA=t=>-PI/2+sin(t*.8)*1.15;
 const prog=r=>r.fin?1e6-r.fin:r.y;
 const say=(r,s)=>{r.say=s;r.sayT=1.6};
-const ITEMS=['','Fructose burst','Protein coat','Mucus plug','Calcium shock'];
+const ITEMS=['','Fructose burst','Protein coat','Mucus plug','Calcium shock'],USED=['','Speed burst!','Shield on','Mucus dropped behind you','Rival ahead loses control'],BTN=['No item','Speed','Shield','Mucus trap','Shock rival'];
 let evn=0;
 function use(r){
- if(!r.item||r.out>0)return;const k=r.item;r.item=0;sfx('use'+k,r);
+ if(!r.item||r.out>0)return;const k=r.item;r.item=0;say(r,USED[k]);sfx('use'+k,r);
  if(k===1)r.rush=2.6;
  if(k===2)r.sh=8;
  if(k===3)fire({k:3,x:r.x|0,y:r.y-40|0,by:r.id});
@@ -294,9 +324,13 @@ function step(r,dt){
  if(r.fin)return;
  if(r.out>0){r.out-=dt;if(r.out<=0){r.y=r.to;if(r.tx0){r.x=r.tx0;r.tx0=0}const c=chan(r.x,r.y);r.x=clamp(r.x,c[0]+20,c[1]-20);r.vx=r.vy=0;r.hp=C.hp;r.inv=1.8}return}
  const inp=t<0?{x:0,y:0}:r.ctl==='bot'?bot(r,dt):input(r.ctl);
- let ix=inp.x,iy=inp.y;if(r.rev>0){ix=-ix;iy=-iy}
+ let ix=inp.x,iy=inp.y;if(inp.a&&hypot(ix,iy)<.15)iy=1;const gr=r.ctl==='solo'?gear:2,brake=iy<-.3;if(r.ctl==='solo'&&opt.aitem&&r.item&&!r.rev)use(r);if(r.rev>0){ix=-ix;iy=-iy}
  const S=stage(r.y);if(S>r.st){r.st=S;r.stT=t;if(!G.demo&&r.ctl!=='bot'&&S>(G.told??-1)){G.told=S;tell(ST[S].n+'. '+ST[S].j,false,'s'+S)}if(S)sfx('stage',r)}
- r.en=min(100,r.en+dt*(S>=6?38:16));
+ r.en=min(100,r.en+dt*(S>=6?38:16)*[0,1.4,1,.75][gr]);
+ // holding boost keeps it burning, rests when empty, and starts again by itself; it also wriggles out of crypts
+ r.hb=inp.a&&r.pa?(r.hb||0)+dt:0;if(r.trap>0&&r.hb>0)r.trap-=dt*1.3;
+ if(r.hb>.12&&t>=0&&r.trap<=0){if(r.bn&&r.en<=1)r.bn=0;else if(!r.bn&&r.en>26)r.bn=1}else r.bn=0;
+ if(r.bn){r.en=max(0,r.en-dt*(S>=6?70:46));r.dash=max(r.dash,.12)}
  if(inp.a&&!r.pa)r.db=.18;else r.db=max(0,(r.db||0)-dt);
  if(r.db>0){
   if(r.trap>0){r.trap-=.3;r.db=0;sfx('mash',r)}
@@ -304,7 +338,7 @@ function step(r,dt){
  if(inp.i&&!r.pi)use(r);r.pa=inp.a;r.pi=inp.i;
  if(r.c===3&&t>0){r.luck-=dt;if(r.luck<=0){r.luck=20;if(!r.item)give(r)}}
  if(r.trap>0){r.trap-=dt;r.vx=r.vy=0;return}
- let sp=250*C.sp*(r.rush>0?1.6:1),slow=1,fx=0,fy=0;
+ let sp=250*C.sp*(r.rush>0?1.6:1)*(r.bn?1.5:1)*[0,.8,1,1.12][gr],slow=1,fx=0,fy=0;
  if(S===1)hurt(r,2.2*dt);else if(t>0)r.hp=min(C.hp,r.hp+5*dt);
  if(S===4)fy+=squeeze(t)*170;
  if(S===5)fy-=30;
@@ -317,7 +351,7 @@ function step(r,dt){
   case'acid':if(d<o.r*(.88+.12*sin(t*2+o.p)))hurt(r,34*dt);break;
   case'buf':if(d<o.r){r.hp=min(C.hp,r.hp+45*dt)}break;
   case'muc':if(abs(r.y-o.y)<30&&abs(r.x-x)>32&&r.sh<=0)slow=min(slow,.2);break;
-  case'crypt':if(d<o.r-4&&r.inv<=0&&r.sh<=0&&!r.got.has(o.n)){r.got.add(o.n);r.trap=1.8;r.x=x;r.y=o.y;say(r,'Trapped: press Dash fast');sfx('trap',r)}break;
+  case'crypt':if(d<o.r-4&&r.inv<=0&&r.sh<=0&&!r.got.has(o.n)){r.got.add(o.n);r.trap=1.8;r.x=x;r.y=o.y;say(r,'Trapped: hold Boost');sfx('trap',r)}break;
   case'wbc':{const q=wpos(o);if(hypot(r.x-q[0],r.y-q[1])<o.r+8)faint(r,'Phagocytosed',300)}break;
   case'cut':{const A=cutA(t);if(d<225)hurt(r,7*dt);for(const[a,l]of[[A,o.r],[A+PI,o.r],[A-PI/2,o.r*.95]]){const u=clamp((r.x-o.x)*cos(a)+(r.y-o.y)*sin(a),0,l),qx=o.x+cos(a)*u,qy=o.y+sin(a)*u;if(hypot(r.x-qx,r.y-qy)<27){knock(r,qx,qy,430);sfx('metal',r);hurt(r,14);if(r.sayT<=0)say(r,'Copper toxicity')}}}break;
   case'box':if(d<38&&!r.got.has(o.n)){r.got.add(o.n);if(!r.item)give(r);feel(r,0,'#ffc861');sfx('pick',r)}break;
@@ -325,7 +359,7 @@ function step(r,dt){
  for(const q of G.racers)if(q!==r&&q.out<=0&&!q.fin){const d=hypot(r.x-q.x,r.y-q.y);if(d<34&&t>0){const u=(r.x-q.x)/(d||1),v=(r.y-q.y)/(d||1),m=CH[q.c].m/C.m*(q.dash>0?2:1)*90;r.vx+=u*m*dt*12;r.vy+=v*m*dt*12}}
  const l=hypot(ix,iy);if(l>1){ix/=l;iy/=l}
  let wx=ix*sp,wy=iy*sp;if(l<.15&&t>0){wx=0;wy=sp*.35}
- const k=1-Math.exp(-dt*(r.dash>0?2.2:6*C.tu));
+ const k=1-Math.exp(-dt*(r.bn?4.6*C.tu:r.dash>0?2.2:6*C.tu)*[0,1.6,1,.68][gr]*(brake?1.5:1));
  r.vx=lerp(r.vx,wx,k);r.vy=lerp(r.vy,wy,k);
  let nx=r.x+(r.vx*slow+fx)*dt,ny=r.y+(r.vy*slow+fy)*dt;ny=max(-60,ny);
  // walls
@@ -345,7 +379,7 @@ function step(r,dt){
    if(n<0){r.vx-=1.9*n*ex/ed;r.vy-=1.9*n*ey/ed}}}
  if(l>.1||hypot(r.vx,r.vy)>40){let da=atan2(r.vy,r.vx)-r.a;da=atan2(sin(da),cos(da));r.a+=da*min(1,dt*9)}
 }
-function give(r){const back=G.racers.filter(q=>prog(q)>prog(r)).length/max(1,G.racers.length-1),x=random();r.item=back>.6?(x<.45?1:x<.75?4:x<.9?2:3):back<.2?(x<.5?2:x<.85?3:1):1+floor(x*4);say(r,ITEMS[r.item])}
+function give(r){const back=G.racers.filter(q=>prog(q)>prog(r)).length/max(1,G.racers.length-1),x=random();r.item=back>.6?(x<.45?1:x<.75?4:x<.9?2:3):back<.2?(x<.5?2:x<.85?3:1):1+floor(x*4);say(r,ITEMS[r.item]+': '+BTN[r.item].toLowerCase());if(r.ctl==='solo')r.iT=G.now||0}
 function wpos(o){ // white cells drift, then lean toward the noisiest swimmer nearby
  if(o.wt===G.t)return o.wv;const t=G.t;let x=o.x+sin(t*o.sp+o.p)*95,y=o.y+cos(t*o.sp*.8+o.p)*60,b=0,bd=1e9;
  for(const r of G.racers){if(r.out>0||r.fin||r.inv>0)continue;const d=hypot(r.x-x,r.y-y)*(r.dash>0?.5:1);if(d<bd){bd=d;b=r}}
@@ -369,20 +403,39 @@ function bot(r,dt){
 function dir(r,x,y,a){const d=hypot(x-r.x,y-r.y)||1;return{x:(x-r.x)/d,y:(y-r.y)/d,a,i:false}}
 
 /* ---------- input ---------- */
-const tap=new Set,down=new Set,joy={x:0,y:0,id:null},btn={a:false,i:false};
+const tap=new Set,down=new Set,joy={x:0,y:0,id:null},btn={a:false,i:false,t:false,b:false};
 addEventListener('keydown',e=>{if(!G||G.demo||/INPUT|SELECT/.test(e.target.tagName))return;if(!e.repeat){down.add(e.code);tap.add(e.code)}if(/Arrow|Slash|Period|Space/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>{down.clear();tap.clear()});
 const pads=()=>[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected);
 function pad(n){const p=pads()[n];if(!p)return{x:0,y:0,a:false,i:false};let x=p.axes[0]||0,y=-(p.axes[1]||0);const m=hypot(x,y),d=.2;if(m<=d)x=y=0;else{const k=min(1,(m-d)/(1-d))/m;x*=k;y*=k}const b=n=>!!p.buttons[n]?.pressed;return{x:x+b(15)-b(14),y:y+b(12)-b(13),a:b(0)||b(7),i:b(2)||b(1)}}
 function input(k,m){
  const hit=c=>{const t=tap.delete(c);return down.has(c)||t};
- if(k==='solo'){const a=input(0,1),b=input(1,1),p=pad(0),q={x:clamp(a.x+b.x+joy.x+p.x,-1,1),y:clamp(a.y+b.y+joy.y+p.y,-1,1),a:a.a||b.a||p.a||btn.a||btn.ta||hit('Space'),i:a.i||b.i||p.i||btn.i||btn.ti};btn.ta=btn.ti=false;return q}
+ if(k==='solo'){const a=input(0,1),b=input(1,1),p=pad(0),boost=btn.a||btn.ta||p.a||hit('Space')||a.a||b.a;let x=a.x+b.x+p.x,y=a.y+b.y+p.y;
+  if(!$('touch').hidden){const go=btn.t||boost||opt.auto;if(opt.mode==='stick'){x+=joy.x;y+=btn.b?-.9:joy.id===null?(go?1:.35):go?max(joy.y,.6):joy.y}else{x+=clamp((opt.mode==='tilt'?tiltSteer():joy.x)*opt.sens,-1,1)*1.35;y+=btn.b?-.9:go?1:.35}}
+  const q={x:clamp(x,-1.35,1.35),y:clamp(y,-1,1),a:boost,i:a.i||b.i||p.i||btn.i||btn.ti};btn.ta=btn.ti=false;return q}
  const K=KEYS[k],h=c=>hit(c)?1:0,p=m?{x:0,y:0}:pad(k);return{x:clamp(h(K.r)-h(K.l)+p.x,-1,1),y:clamp(h(K.u)-h(K.d)+p.y,-1,1),a:!!h(K.a)||!!p.a,i:!!h(K.i)||!!p.i}}
-cv.addEventListener('pointerdown',e=>{if(joy.id===null){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;joy.px=e.clientX;joy.py=e.clientY}});
-addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let x=e.clientX-joy.sx,y=e.clientY-joy.sy;const d=hypot(x,y);if(d>46){joy.sx+=x*(1-46/d);joy.sy+=y*(1-46/d);x*=46/d;y*=46/d}joy.px=e.clientX;joy.py=e.clientY;joy.x=x/46;joy.y=-y/46});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}btn[e.target.id==='bd'?'a':e.target.id==='bi'?'i':'_']=false});
-$('bd').onpointerdown=()=>btn.a=btn.ta=true;$('bi').onpointerdown=()=>btn.i=btn.ti=true;
-for(const b of['bd','bi'])for(const n of['pointerleave','pointerup','pointercancel'])$(b).addEventListener(n,()=>btn[b==='bd'?'a':'i']=false);
+const opt={mode:store('mode')||'wheel',sens:+(store('sens')||1),auto:store('auto')==='1',aitem:store('aitem')==='1',lefty:store('lefty')==='1'};let camV=+(store('cam')||0)%3,gear=2;
+cv.addEventListener('pointerdown',e=>{if(joy.id===null&&opt.mode!=='tilt'){const half=e.clientX<innerWidth/2;if(opt.mode==='wheel'&&half===opt.lefty)return;joy.id=e.pointerId;joy.sx=joy.px=e.clientX;joy.sy=joy.py=e.clientY}});
+addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let x=e.clientX-joy.sx,y=e.clientY-joy.sy;if(opt.mode==='wheel'){joy.x=clamp(x/62,-1,1);if(abs(x)>62)joy.sx=e.clientX-62*Math.sign(x);return}const d=hypot(x,y);if(d>46){joy.sx+=x*(1-46/d);joy.sy+=y*(1-46/d);x*=46/d;y*=46/d}joy.x=x/46;joy.y=-y/46});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}});
+// held buttons keep working when the thumb slides off them
+for(const[id,k,t]of[['thr','t'],['brk','b'],['bd','a','ta'],['bi','i','ti']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();btn[k]=true;if(t)btn[t]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{btn[k]=false;b.classList.remove('on')})}
+// tilt: the way the phone is held when the race starts counts as straight ahead
+const tilt={v:0,z:null,on:false,seen:0};
+const tiltZero=()=>{tilt.z=null};
+function onTilt(e){if(e.beta==null||e.gamma==null)return;tilt.seen=performance.now();const a=(screen.orientation?.angle??window.orientation??0);tilt.v=a===90?e.beta:a===270||a===-90?-e.beta:a===180?-e.gamma:e.gamma;tilt.z??=tilt.v}
+const tiltSteer=()=>{if(tilt.z===null)return 0;const d=tilt.v-tilt.z,m=max(0,abs(d)-1.5);return clamp(Math.sign(d)*m/20,-1,1)};
+async function setMode(m,ask){if(m==='tilt'){if(!('DeviceOrientationEvent'in window)){$('mnote').textContent='This device has no tilt sensor. Using the wheel.';m='wheel'}else{try{if(ask&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw 0;if(!tilt.on){tilt.on=true;addEventListener('deviceorientation',onTilt)}$('mnote').textContent='Tilt the phone left and right like a steering wheel.';if(ask)setTimeout(()=>{if(opt.mode==='tilt'&&!tilt.seen){$('mnote').textContent='No tilt signal on this device. Using the wheel.';setMode('wheel',0,1)}},1800)}catch{$('mnote').textContent='Motion access was not allowed. Using the wheel.';m='wheel'}}}
+ else if(ask)$('mnote').textContent=m==='wheel'?'Slide your thumb left and right on the wheel side of the screen.':'Drag anywhere to swim in that direction.';
+ opt.mode=m;store('mode',m);tiltZero();ctlDraw()}
+function ctlDraw(){for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===opt.mode);$('sens').value=opt.sens;for(const k of['auto','aitem','lefty'])$(k).checked=opt[k];document.body.classList.toggle('lefty',opt.lefty);$('centre').hidden=opt.mode!=='tilt';$('wheel').hidden=opt.mode==='stick'}
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m,true)};$('sens').oninput=e=>{opt.sens=+e.target.value;store('sens',opt.sens)};for(const k of['auto','aitem','lefty'])$(k).onchange=e=>{opt[k]=e.target.checked;store(k,opt[k]?1:0);ctlDraw()};
+$('centre').onclick=()=>{tiltZero();$('mnote').textContent='Done. This is straight ahead now.'};
+$('opt').onclick=$('ctlhome').onclick=()=>{$('mnote').textContent='';ctlDraw();$('ctl').hidden=false};$('ctldone').onclick=()=>$('ctl').hidden=true;
+const setGear=g=>{gear=clamp(g,1,3);$('gear').textContent='Gear '+gear};$('gear').onclick=()=>setGear(gear%3+1);
+const setCam=()=>{camV=(camV+1)%3;store('cam',camV)};$('cam').onclick=setCam;
+addEventListener('keydown',e=>{if(!G||G.demo||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyC')setCam();if(/^Digit[123]$/.test(e.code))setGear(+e.code[5])});
+ctlDraw();if(opt.mode==='tilt'){setMode('tilt',0);document.addEventListener('click',()=>{if(opt.mode==='tilt'&&!tilt.seen)setMode('tilt',true)},{once:true})}
 document.addEventListener('contextmenu',e=>{if(G&&!G.demo)e.preventDefault()});
 
 /* ---------- 3D: everything is drawn from the same course the race rules use ---------- */
@@ -585,10 +638,10 @@ const LAY=[['Epithelium',1.03,.18],['Lamina propria',1.16,.08],['Muscularis (mus
 function view(r,vx,vw,showHud,shift){
  const t=G.t,asp=vw/VH;r.cam=r.cam==null||abs(r.cam-r.y)>900?r.y:lerp(r.cam,r.y+clamp(r.vy*.12,-30,50),.14);r.cx=r.cx==null||abs(r.cx-r.x)>300?r.x:lerp(r.cx,r.x,.12);
  const c=chan(r.cx,max(-300,r.cam-200)),mid=(c[0]+c[1])/2,hw=(c[1]-c[0])/2,tall=asp<.95,back=tall?285:255,f=asp>1.25?58:min(84,2*atan2(.6,asp)*180/PI);
- const cx=lerp(r.cx,mid,.35),u=clamp((cx-mid)/hw,-.85,.85),hz=hzK(max(0,r.cam-back))*Math.sqrt(1-u*u)*.86;let up=min(tall?205:150,hz);
+ const cx=lerp(r.cx,mid,.35),u=clamp((cx-mid)/hw,-.85,.85),hz=hzK(max(0,r.cam-back))*Math.sqrt(1-u*u)*.86;let up=min(tall?205:150,hz);const cv2=G.demo?0:camV,back2=cv2===1?back*.7:cv2===2?back*.75:back;if(cv2===1)up*=.66;if(cv2===2)up=tall?470:390;
  let sh=0;if(stage(r.y)===4&&squeeze(t)&&!calm)sh=sin(t*46)*2.2*abs(squeeze(t));
  r.zm=lerp(r.zm||0,(r.dash>0||r.rush>0)&&shakeOn?1:0,.12);pCam.fov=f*(1+r.zm*.09);pCam.aspect=asp;if(shift)pCam.setViewOffset(vw,VH,-vw*shift,0,vw,VH);else pCam.clearViewOffset();pCam.updateProjectionMatrix();
- pCam.position.set(wx(cx)+sh,up+sh,-r.cam+back);look.set(wx(lerp(r.cx,mid,.2)),-30,-r.cam-(tall?125:190));
+ pCam.position.set(wx(cx)+sh,up+sh,-r.cam+back2);look.set(wx(lerp(r.cx,mid,.2)),-30,-r.cam-(cv2===2?90:tall?125:190));
  {const q=sm(clamp((r.y-16150)/420,0,1));if(q>0){pCam.position.lerp(v3.set(wx(lerp(320,r.x,.22)),tall?300:235,-EGG.y+(tall?590:505)),q);look.lerp(v3.set(wx(lerp(320,r.x,.12)),tall?0:-18,-EGG.y+(tall?90:40)),q)}}
  const k=t<0&&!G.demo?1-sm(clamp((t+2.9)/2.3,0,1)):0;if(k>0){pCam.position.lerp(v3.set(130,70,330+(tall?900:880)),k);look.lerp(v3.set(0,0,200),k)}
  pCam.lookAt(look);if(shakeOn&&r.tr>0){const q=r.tr*r.tr,w=G.now*31;pCam.position.x+=sin(w*1.7)*q*13;pCam.position.y+=sin(w*2.3+1)*q*9;pCam.rotateZ(sin(w*1.1)*q*.045)}
@@ -628,11 +681,12 @@ function hud(r,x,w,t,S){
  const z=clamp(min(w/420,VH/640),.76,1.1),ord=[...G.racers].sort((a,b)=>prog(b)-prog(a)),p=ord.indexOf(r)+1,top=64;
  txt(String(p),x+16,top+24,56*z,'#fff3ea','left',300);g.font=`300 ${56*z}px Figtree`;const nw=g.measureText(String(p)).width;txt('of '+ord.length,x+24+nw,top+34*z,16*z,'#ffd9c8','left');
  const bar=(y,v,c,l)=>{const w0=w<220;g.fillStyle='#fff3';g.fillRect(x+17,y,110*z,4);g.fillStyle=c;g.fillRect(x+17,y,110*z*clamp(v,0,1),4);txt(l,x+17+118*z,y+2,w0?11:14,'#ffe9de','left')};
- bar(top+66*z,r.hp/CH[r.c].hp,'#ff8f86','Membrane');bar(top+86*z,r.en/100,'#ffd76e','Dash');
+ bar(top+66*z,r.hp/CH[r.c].hp,'#ff8f86','Membrane');bar(top+86*z,r.en/100,'#ffd76e','Boost');
+ if(r.ctl==='solo'&&!$('touch').hidden){const b=$('bi');if(b.dataset.k!==String(r.item)){b.dataset.k=r.item;b.textContent=BTN[r.item];b.classList.toggle('has',!!r.item)}$('rim').setAttribute('transform','rotate('+(clamp((opt.mode==='tilt'?tiltSteer():joy.x)*opt.sens,-1,1)*95).toFixed(1)+' 50 50)')}
  if(r.item){const k=$('touch').hidden?KEYS[r.ctl==='solo'?0:r.ctl]?.i.replace('Key','').replace('Slash','/').replace('Numpad','Num '):'';txt(ITEMS[r.item]+(k?' ('+k+')':''),x+17,top+(w<220?116:112)*z,17*z,'#ffd76e','left')}
  const a=VH*.24,b=VH*.68,sx=x+w-18;g.fillStyle='#fff4';g.fillRect(sx-1,a,2,b-a);for(const s of ST){g.fillRect(sx-5,lerp(b,a,s.y/EGG.y),10,1)}circ(sx,a,6);g.fillStyle='#ffcf8a';g.fill();for(const q of[...ord].reverse()){circ(sx,lerp(b,a,clamp(q.y/EGG.y,0,1)),q===r?6:4);g.fillStyle=COL[q.i%11];g.fill()}
- const e=t-r.stT;if(r.st>=0&&e<5.2&&t>=0){g.globalAlpha=min(1,e*2.5,(5.2-e)*1.6);F(16*z,500);const sh=VH<470,ls=wrap(ST[r.st].j,sh?max(200,w-400):min(w-60,520)),bh=(44+ls.length*22)*z,yy=sh?8:VH-bh-($('touch').hidden?22:140);if(!sh){const gr=g.createLinearGradient(0,yy-30,0,yy+bh);gr.addColorStop(0,'#14000a00');gr.addColorStop(.3,'#14000aaa');gr.addColorStop(1,'#14000aaa');g.fillStyle=gr;g.fillRect(x,yy-30,w,VH-yy+30)}txt(ST[r.st].n,x+w/2,yy+16*z,27*z,'#fff3ea','center',400);ls.forEach((l,i)=>txt(l,x+w/2,yy+(46+i*22)*z,16*z,'#ffdccb','center',500));g.globalAlpha=1}
- if(S===4&&squeeze(t))txt(squeeze(t)>0?'Uterine contraction: carried upward':'Uterine contraction: pushed back',x+w/2,VH*.3,w<240?10.5:18*z);
+ const e=t-r.stT;if(r.st>=0&&e<5.2&&t>=0){g.globalAlpha=min(1,e*2.5,(5.2-e)*1.6);F(16*z,500);const sh=VH<470||!$('touch').hidden,ls=wrap(ST[r.st].j,VH<470?max(200,w-($('touch').hidden?400:470)):min(w-60,520)),bh=(44+ls.length*22)*z,yy=VH<470?8:sh?VH*.29:VH-bh-($('touch').hidden?22:140);if(!sh){const gr=g.createLinearGradient(0,yy-30,0,yy+bh);gr.addColorStop(0,'#14000a00');gr.addColorStop(.3,'#14000aaa');gr.addColorStop(1,'#14000aaa');g.fillStyle=gr;g.fillRect(x,yy-30,w,VH-yy+30)}const cxx=VH<470&&!$('touch').hidden?x+80+(w-420)/2:x+w/2;txt(ST[r.st].n,cxx,yy+16*z,27*z,'#fff3ea','center',400);ls.forEach((l,i)=>txt(l,cxx,yy+(46+i*22)*z,16*z,'#ffdccb','center',500));g.globalAlpha=1}
+ if(S===4&&squeeze(t))txt(squeeze(t)>0?'Uterine contraction: carried upward':'Uterine contraction: pushed back',x+w/2,VH*($('touch').hidden?.3:.25),w<240?10.5:18*z);
  if(t<0&&t>-1.02)txt('Ready',x+w/2,VH*.42,54*z,'#fff3ea','center',300);else if(t>=0&&t<.9)txt('Swim',x+w/2,VH*.42,64*z,'#fff3ea','center',300);
  if(r.fin)txt('Fertilised',x+w/2,VH*.44,50*z,'#fff3ea','center',300)}
 
@@ -766,7 +820,7 @@ function frame(now){
    if(G.demo&&VW>=900)view(VV[0],0,VW,false,.2);
    else VV.forEach((r,i)=>view(r,i*w,w,!G.demo));
    g.fillStyle='#12030a';for(let i=1;i<VV.length;i++)g.fillRect(i*w-3,0,6,VH);
-   if(joy.id!==null&&!G.demo&&$('touch').hidden===false){circ(joy.sx,joy.sy,46);g.fillStyle='#fff2';g.fill();circ(joy.sx+joy.x*46,joy.sy-joy.y*46,22);g.fillStyle='#fff8';g.fill()}}}
+   if(joy.id!==null&&!G.demo&&opt.mode==='stick'&&$('touch').hidden===false){circ(joy.sx,joy.sy,46);g.fillStyle='#fff2';g.fill();circ(joy.sx+joy.x*46,joy.sy-joy.y*46,22);g.fillStyle='#fff8';g.fill()}}}
  if(net&&!host&&G&&!G.demo&&!G.over&&!film&&now-htAt>3000)txt('Waiting for the host. Their screen may be off.',VW/2,VH*.5,18);
  requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
@@ -774,15 +828,15 @@ setInterval(()=>{if(!net)return;const now=performance.now();let d=min(1.5,(now-l
 
 /* ---------- screens ---------- */
 const scr=['home','local','online','lobby','results'];
-const show=id=>{for(const s of scr)$(s).hidden=s!==id;$('quit').hidden=!!id;$('touch').hidden=!!id||!(matchMedia('(pointer:coarse)').matches&&G&&!G.demo);document.querySelector('claude-share').hidden=!id;$('skip').hidden=!film;if(id&&!matchMedia('(pointer:coarse)').matches)[...$(id).querySelectorAll('button.go')].find(b=>!b.hidden)?.focus({preventScroll:true})};
-function begin(seed,racers,demo){build(seed);build3();G={t:demo?0:-3.4,racers,ev:[],pud:[],seen:new Set,demo,rid:seed};film=null;joy.x=joy.y=0;btn.a=btn.i=btn.ta=btn.ti=false;down.clear();tap.clear()}
+const show=id=>{for(const s of scr)$(s).hidden=s!==id;$('quit').hidden=!!id;{const race=!id&&!film&&G&&!G.demo;$('touch').hidden=!(race&&matchMedia('(pointer:coarse)').matches);$('tools').hidden=!race;if(!race)$('ctl').hidden=true;else tiltZero()}document.querySelector('claude-share').hidden=!id;$('skip').hidden=!film;if(id&&!matchMedia('(pointer:coarse)').matches)[...$(id).querySelectorAll('button.go')].find(b=>!b.hidden)?.focus({preventScroll:true})};
+function begin(seed,racers,demo){build(seed);build3();G={t:demo?0:-3.4,racers,ev:[],pud:[],seen:new Set,demo,rid:seed};film=null;joy.x=joy.y=0;btn.a=btn.i=btn.t=btn.b=btn.ta=btn.ti=false;setGear(2);down.clear();tap.clear()}
 let dn=0;function demo(){begin(floor(random()*1e9),[0,1,2,3].map(i=>mk('d'+i,CH[i].n,i,i,'bot')),true);const y=[15500,8950,300][dn++%3];G.racers.forEach((r,i)=>{r.y=y+i%2*70+i*20;r.st=stage(y)})}
 function finish(ids){
  G.over=true;const all=[...G.racers].sort((a,b)=>prog(b)-prog(a)),win=all.filter(r=>ids.includes(r.id)),lose=all.filter(r=>!ids.includes(r.id));
  if(!win.length)return;if(net&&host){me.ph='end';me.win=ids}
  const rs=G.rid;film={t:0,win,lose,k:rs%6,fut:win[0].n+' '+FUT[rs%6]+'.',done(){film=null;results(win,lose)}};
  if(!lose.length)film.done=()=>{film=null;results(win,lose)};
- $('skip').onclick=()=>{if(film){hush();if(film.t<FE&&lose.length)film.t=FE;else film.done()}};show('');$('quit').hidden=true;$('touch').hidden=true}
+ $('skip').onclick=()=>{if(film){hush();if(film.t<FE&&lose.length)film.t=FE;else film.done()}};show('');$('quit').hidden=true;$('touch').hidden=true;$('tools').hidden=true}
 function award(r,i,n){return r.wrong?'Took the tube without an egg':r.die>2?'Died '+r.die+' times on the way':i===0?'Reached the zona too late':r.hit>8?'Opened the zona for someone else':r.y<6500?'Never found the cervix':r.die?'Engulfed once, kept going':i===n-1?'Lost in transit':'Swam well, still in the ditch'}
 function results(win,lose){
  $('rtitle').textContent=win.length>1?'Twins!':win[0].n+' reached the egg';$('rsub').textContent=lose.length?'Everyone else is in the ditch.':'Nobody left for the ditch.';
