@@ -352,7 +352,7 @@ document.addEventListener('contextmenu',e=>{if(G&&!G.demo)e.preventDefault()});
 
 /* ---------- 3D: everything is drawn from the same course the race rules use ---------- */
 let VW,VH,D,Q=min(1.5,devicePixelRatio||1);
-const glc=$('gl'),R3=new THREE.WebGLRenderer({canvas:glc,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+const glc=$('gl');let R3;try{R3=new THREE.WebGLRenderer({canvas:glc,antialias:devicePixelRatio<2,powerPreference:'high-performance'})}catch(e){document.querySelector('#home p').textContent='This browser has 3D graphics turned off. Turn on hardware acceleration in its settings, or try Chrome, Edge or Safari.';throw e}
 R3.outputColorSpace=THREE.LinearSRGBColorSpace;R3.setScissorTest(true);R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
 function fit(){D=min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*D;cv.height=VH*D;R3.setPixelRatio(Q);R3.setSize(VW,VH,false)}
 fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));glc.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
