@@ -188,7 +188,7 @@ const ST=[
  {y:8700,n:'Uterus',j:'Neutrophils engulf sperm. Boosting draws them in. Contractions carry you up or push you back.'},
  {y:11900,n:'Uterine tubes',j:'Only one side ovulated this month. Follow the golden progesterone trail.'},
  {y:14500,n:'Ampulla',j:'Cilia beat back toward the uterus. Your tail is now hyperactivated, so Boost refills fast.'},
- {y:16300,n:'The egg',j:'Break through the zona pellucida together. Only the first one through fertilises.'}];
+ {y:16300,n:'The egg',j:'Hit her and you stick in the wall, the zona pellucida. Hold Boost to break through first.'}];
 const T0=11900,T1=14500,END=17330,EGG={x:320,y:16960,r:120,s:152};
 const M1=[[-900,120,520],[0,120,520],[500,95,545],[1400,130,560],[2200,80,500],[3000,100,540],[3600,60,580],[5200,60,580],[5700,90,550],[6100,40,600],[6460,40,600],[6500,235,405],[7000,185,370],[7500,260,455],[8000,175,370],[8500,240,410],[8700,235,405],[9500,45,595],[11000,30,610],[T0,30,610]];
 function mix(K,y){let i=0;while(i<K.length-2&&y>K[i+1][0])i++;const a=K[i],b=K[i+1],k=sm(clamp((y-a[0])/(b[0]-a[0]),0,1));return[lerp(a[1],b[1],k),lerp(a[2],b[2],k)]}
@@ -309,10 +309,7 @@ function feel(r,k,c,x=r.x,y=r.y){if(G.demo)return;burst(x,y,c,TIER[k][1],[90,170
 /* ---------- race state ---------- */
 let G=null; // {t,racers,views,ev,pud,demo,over}
 const mk=(id,n,c,i,k)=>({id,n,c,i,own:true,ctl:k,x:200+i%5*60,y:70-floor(i/5)*62-(i%2)*26,vx:0,vy:0,a:PI/2,hp:CH[c].hp,en:100,item:0,sh:0,rush:0,rev:0,slow:0,trap:0,out:0,inv:0,hit:0,hcd:0,fin:0,bump:0,got:new Set,luck:20,st:-1,stT:-9,die:0,dash:0,wrong:0,say:'',sayT:0});
-const need=()=>10+3*G.racers.length;
-const cracked=()=>G.t>330||G.racers.reduce((a,r)=>a+r.hit,0)>=need();
-const crackA=t=>-PI/2+sin(t*.8)*1.15;
-const prog=r=>r.fin?1e6-r.fin:r.y;
+const prog=r=>r.fin?1e6-r.fin:r.hit>0?2e4+r.hit:r.y; // hit: 0 = free, 1 to 100 = stuck in the egg wall and how far through
 const say=(r,s)=>{r.say=s;r.sayT=1.6};
 const ITEMS=['','Fructose burst','Protein coat','Mucus plug','Calcium shock'],USED=['','Speed burst!','Shield on','Mucus dropped behind you','Rival ahead loses control'],BTN=['No item','Speed','Shield','Mucus trap','Shock rival'];
 let evn=0;
@@ -350,6 +347,12 @@ function step(r,dt){
  if(inp.i&&!r.pi)use(r);r.pa=inp.a;r.pi=inp.i;
  if(r.c===3&&t>0){r.luck-=dt;if(r.luck<=0){r.luck=20;if(!r.item)give(r)}}
  if(r.trap>0){r.trap-=dt;r.vx=r.vy=0;return}
+ if(r.hit>0){r.inv=.3;r.vx=r.vy=0;const a0=atan2(r.y-EGG.y,r.x-EGG.x),on=(r.bn||t>330)&&!r.rev;
+  if(on){const w=r.hit;r.hit=min(100,r.hit+dt*lerp(10,19,clamp(r.en/15,0,1))*(r.rush>0?1.5:1)*(r.ctl==='bot'?.74+.05*(r.i%4):1));r.hcd-=dt;
+   if(r.hcd<=0){r.hcd=.34;sfx('hit',r);feel(r,0,'#ffd76e',EGG.x+cos(a0)*EGG.s,EGG.y+sin(a0)*EGG.s)}
+   for(const m of[35,70])if(w<m&&r.hit>=m){feel(r,1,'#fff0b0',EGG.x+cos(a0)*EGG.s,EGG.y+sin(a0)*EGG.s);sfx('crack',r)}
+   if(r.hit>=100){r.fin=max(.01,t);feel(r,2,'#fff0b0');sfx('win',r)}}
+  const d=EGG.s+lerp(10,-16,r.hit/100)+(on?sin(t*38+r.i)*1.6:0);r.x=EGG.x+cos(a0)*d;r.y=EGG.y+sin(a0)*d;r.a=a0+PI+sin(t*(on?17:3)+r.i)*(on?.13:.05);return}
  let sp=250*C.sp*(r.rush>0?1.6:1)*(r.bn?lerp(1.22,1.5,clamp(r.en/15,0,1)):1),slow=1,fx=0,fy=0;
  if(S===1)hurt(r,2.2*dt);else if(t>0)r.hp=min(C.hp,r.hp+5*dt);
  if(S===4)fy+=squeeze(t)*170;
@@ -384,11 +387,9 @@ function step(r,dt){
  if(r.y>T1-420&&r.y<T1&&(r.x<320?0:1)!==W.good&&r.inv<=0){r.wrong++;feel(r,1,'#ffb08a');r.out=1.2;r.to=T0-330;r.tx0=320;r.en=100;r.got.clear();if(!r.item)give(r);say(r,'No egg here');sfx('wrong',r)}
  // egg
  const ex=r.x-EGG.x,ey=r.y-EGG.y,ed=hypot(ex,ey);
- if(ed<EGG.s+15){const a=atan2(ey,ex);let da=a-crackA(t);da=atan2(sin(da),cos(da));
-  if(cracked()&&abs(da)<.46){if(ed<EGG.s-6){r.fin=max(.01,t);feel(r,2,'#fff0b0');sfx('win',r)}}
-  else{r.x=EGG.x+ex/ed*(EGG.s+15);r.y=EGG.y+ey/ed*(EGG.s+15);const n=(r.vx*ex+r.vy*ey)/ed;
-   if(n<-40&&r.hcd<=0){r.hcd=.42;if(!cracked()){r.hit+=r.dash>0?2:1;feel(r,r.dash>0?1:0,'#ffd76e',EGG.x+ex/ed*EGG.s,EGG.y+ey/ed*EGG.s);sfx('hit',r)}}
-   if(n<0){r.vx-=1.9*n*ex/ed;r.vy-=1.9*n*ey/ed}}}
+ if(ed<EGG.s+15&&t>0){let a=atan2(ey,ex);const free=u=>!G.racers.some(q=>q!==r&&q.hit>0&&abs(atan2(sin(atan2(q.y-EGG.y,q.x-EGG.x)-u),cos(atan2(q.y-EGG.y,q.x-EGG.x)-u)))<.2);
+  for(let i=0;i<24;i++){const u=a+(i%2?1:-1)*floor((i+1)/2)*.21;if(free(u)){a=u;break}}
+  const first=!G.racers.some(q=>q.hit>0||q.fin);r.hit=1;r.hcd=.3;r.x=EGG.x+cos(a)*(EGG.s+10);r.y=EGG.y+sin(a)*(EGG.s+10);r.vx=r.vy=0;r.a=a+PI;feel(r,2,'#ffd76e',EGG.x+cos(a)*EGG.s,EGG.y+sin(a)*EGG.s);sfx('trap',r);say(r,first?'First to the egg!':'Stuck in the wall!');return}
  if(l>.1||hypot(r.vx,r.vy)>40){let da=atan2(r.vy,r.vx)-r.a;da=atan2(sin(da),cos(da));r.a+=da*min(1,dt*9)}
 }
 function give(r){const back=G.racers.filter(q=>prog(q)>prog(r)).length/max(1,G.racers.length-1),x=random();r.item=back>.6?(x<.45?1:x<.75?4:x<.9?2:3):back<.2?(x<.5?2:x<.85?3:1):1+floor(x*4);say(r,ITEMS[r.item]+': '+BTN[r.item].toLowerCase());if(r.ctl==='solo')r.iT=G.now||0}
@@ -399,8 +400,7 @@ function wpos(o){ // white cells drift, then lean toward the noisiest swimmer ne
 function bot(r,dt){
  const t=G.t;let tx=0,best=1e9;
  if(r.y>16500){
-  if(cracked()){const a=crackA(t),d=hypot(r.x-EGG.x,r.y-EGG.y),gx=EGG.x+cos(a)*(d>210?215:60),gy=EGG.y+sin(a)*(d>210?215:60);let da=atan2(r.y-EGG.y,r.x-EGG.x)-a;da=atan2(sin(da),cos(da));
-   const near=abs(da)<.3;return dir(r,near?EGG.x:gx,near?EGG.y:EGG.y+sin(a)*230,false)}
+  if(r.hit>0)return{x:0,y:1,a:true,i:random()<.02};
   return dir(r,EGG.x+sin(r.i*2)*60,EGG.y,r.en>70&&random()<.03)}
  r.pick??=random()<.5?0:1;if(r.wrong)r.pick=W.good;
  const la=r.y+110,ref=la>T0-500&&la<T1?(r.pick?470:165):r.x;
@@ -636,7 +636,7 @@ function build3(){
   g.position.set(wx(o.x),0,-o.y);if(o.k==='muc')g.position.x=0;world.add(g);OB.push(e)}
  // oocyte
  {const g=new THREE.Group;g.position.set(wx(EGG.x),0,-EGG.y);world.add(g);const zona=cell('#ffcf8a','#fff0c4',.05,{pw:2.6,gran:.3});ball(g,ovum('#eda766','#ffcf7a'),0,0,0,EGG.s);const z=ball(g,zona,0,0,0,EGG.s);z.visible=false;const im=new THREE.Group;
-  const cr=new THREE.Group;g.add(cr);const crM=cracks(cr);const br=new THREE.Group;g.add(br);const t=mesh(new THREE.TorusGeometry(46,7,12,36),cell('#ffe9b0','#ffffff',1),br);t.scale.y=1.2;spr('#fff0b8',260,.85,br);eggO={g,z,zona,im,br,cr,crM};{const q=spr('#ff9a4a',820,.32,g);q.position.z=-90}}
+  const cr=new THREE.Group;g.add(cr);cracks(cr);const br=new THREE.Group;g.add(br);spr('#fff0b8',260,.85,br);cr.visible=false;eggO={g,z,zona,im,br,cr,holes:[]};{const q=spr('#ff9a4a',820,.32,g);q.position.z=-90}}
  const inT=(n)=>{const A=[];for(let i=0;i<n;i++){const y=lerp(T0-900,T1,random()),c=y>T0?tube(W.good,y):[W.good?360:80,W.good?560:280];A.push(V(wx(lerp(c[0]+12,c[1]-12,random())),(random()-.5)*150,-y))}return A};
  webs();world.add(swarm,bursts);scentAll=pts(inT(90),'#ffcf5e',3.2);scent=pts(inT(700),'#ffd76e',4.2);world.add(scentAll,scent);
  world.add(pts(Array.from({length:420},()=>V((random()-.5)*640,(random()-.5)*380,-random()*900)),'#ffe6d8',1.5,1));
@@ -682,9 +682,13 @@ function view(r,vx,vw,showHud,shift){
  while(puds.length<G.pud.length){puds.push(ball(world,M3.slime,0,0,0,92,60,92))}puds.forEach((m,i)=>{const p=G.pud[i];m.visible=!!p;if(p)m.position.set(wx(p.x),-12,-p.y)});
  for(const q of G.racers){let m=racers3.get(q.id);if(!m){m=sperm(q.c,q.i);racers3.set(q.id,m);world.add(m)}const d=m.userData;m.visible=!q.fin&&abs(q.y-r.y)<1900;if(!m.visible)continue;
   m.position.set(wx(q.x),q.out>0?-(1.3-q.out)*30:sin(t*2+q.i)*3,-q.y);m.rotation.y=q.a-PI/2+sin(t*17+q.i)*.07;d.b.rotation.z=sin(t*2.6+q.i*2)*.55;const s=q.out>0?clamp(q.out,.05,1):1;m.scale.setScalar(s);
-  d.S.visible=q.sh>0;const go=q.dash>0||q.rush>0;d.g.material.opacity=(q.inv>0&&floor(t*10)%2?.1:.34)+(go?.35:0);d.g.scale.setScalar(go?190:120);for(const T of d.T)T.uniforms.amp.value=q.trap>0?6:q.rev>0?34:go?25:19}
+  d.S.visible=q.sh>0;const go=q.dash>0||q.rush>0;d.g.material.opacity=(q.inv>0&&floor(t*10)%2?.1:.34)+(go?.35:0);d.g.scale.setScalar(go?190:120);for(const T of d.T)T.uniforms.amp.value=q.hit>0?(go?32:9):q.trap>0?6:q.rev>0?34:go?25:19}
  for(const[id,m]of racers3)if(!G.racers.some(q=>q.id===id)){world.remove(m);racers3.delete(id)}
- eggO.g.visible=eggO.g.position.z>-r.y-2300;const br=cracked(),h=G.racers.reduce((a,q)=>a+q.hit,0)/need();eggO.br.visible=br;const A=crackA(t);eggO.br.position.set(cos(A)*EGG.s,0,-sin(A)*EGG.s);eggO.br.rotation.y=PI/2+A;eggO.cr.position.copy(eggO.br.position);eggO.cr.rotation.y=PI/2+A;eggO.crM.set(min(1,h*1.15));eggO.zona.uniforms.op.value=.12+(1-min(1,h))*.2;eggO.im.scale.setScalar(1+min(1,h)*.1+sin(t*1.5)*.006);
+ eggO.g.visible=eggO.g.position.z>-r.y-2300;const h=G.racers.reduce((a,q)=>max(a,q.fin?100:q.hit),0)/100,wn=G.racers.find(q=>q.fin);eggO.br.visible=!!wn;
+  if(wn){const A=atan2(wn.y-EGG.y,wn.x-EGG.x);eggO.br.position.set(cos(A)*EGG.s,0,-sin(A)*EGG.s);eggO.br.rotation.y=PI/2+A}
+  G.racers.forEach((q,i)=>{let H=eggO.holes[i];if(!H){if(!(q.hit>0))return;const c=eggO.cr.clone(),M=new Map;c.traverse(o=>{if(o.material){if(!M.has(o.material))M.set(o.material,o.material.clone());o.material=M.get(o.material)}});eggO.g.add(c);H=eggO.holes[i]={c,M:[...M.values()]}}
+   H.c.visible=q.hit>0;if(!H.c.visible)return;const A=atan2(q.y-EGG.y,q.x-EGG.x),k=q.hit/100;H.c.position.set(cos(A)*EGG.s,0,-sin(A)*EGG.s);H.c.rotation.y=PI/2+A;H.c.scale.setScalar(.3+k*.75);for(const m of H.M)m.opacity=min(1,.35+k)*(m.isSpriteMaterial?.7:m.blending===THREE.AdditiveBlending?1:.85)});
+  eggO.zona.uniforms.op.value=.12+(1-min(1,h))*.2;eggO.im.scale.setScalar(1+min(1,h)*.1+sin(t*1.5)*.006);
  swarmG.instanceCount=CROWD[stage(r.y)];scent.visible=r.c===1;scentAll.visible=r.c!==1;cutRing.visible=t<2&&!G.demo;
  R3.setViewport(vx,0,vw,VH);R3.setScissor(vx,0,vw,VH);R3.setClearColor(U.fogC.value,1);R3.render(world,pCam);
  // overlay
@@ -696,7 +700,9 @@ function view(r,vx,vw,showHud,shift){
  if(showHud){for(const q of G.racers){if(q.fin||abs(q.y-r.y)>1100||k>.1)continue;const p=to(wx(q.x),34,-q.y);if(!p)continue;const d=pCam.position.distanceTo(v3.set(wx(q.x),0,-q.y)),s=clamp(4600/d,12,17);g.globalAlpha=q===r?1:clamp(1.5-d/900,.35,1);txt(q.n,p[0],p[1]-6-(q===r?0:q.i*5),s,COL[q.i%11]);if(q===r&&q.sayT>0)txt(q.say,p[0],p[1]-8-s*1.25,s+1,'#fff');g.globalAlpha=1}
   for(const o of W.o)if(o.k==='sign'&&o.y>r.y-60&&o.y<r.y+750){const p=to(wx(o.x),40,-o.y);if(p){const[a,b]=o.s.split('|'),q=vw<240?12:17;F(q);const hw=max(g.measureText(a).width,g.measureText(b).width*.85)/2+6;p[0]=hw*2>vw-24?vx+vw/2:clamp(p[0],vx+hw,vx+vw-hw-22);txt(a,p[0],p[1],q);txt(b,p[0],p[1]+q+3,q*.85,'#ffd9c8')}}
   else if(o.k==='cut'&&abs(o.y-r.y-300)<420){const p=to(0,40,-o.y);p&&txt('Copper-T',p[0],p[1]-14,17,'#ffc48a')}
-  if(r.y>15600&&!r.fin){const p=to(0,EGG.s+26,-EGG.y);if(p)txt(br?'Zona open. Find the light':'Zona pellucida: '+max(0,need()-G.racers.reduce((a,q)=>a+q.hit,0))+' hits left',vx+vw/2,vw<600?VH*.27:max(30,p[1]),vw<240?12:19)}
+  if(r.y>15600&&!r.fin){const p=to(0,EGG.s+26,-EGG.y);if(p){const hy=vw<600?VH*.27:max(vw<700?112:VH<470?50:80,p[1]-34),k=vw<240?12:vw<700&&VH>600?15:19,mx=vx+vw/2,ld=[...G.racers].filter(q=>q!==r&&q.hit>0).sort((a,b)=>b.hit-a.hit)[0];
+    if(r.hit>0){txt(r.rev>0?'Shocked! Wait':r.bn?'Breaking the wall':'Stuck! Hold Boost',mx,hy,k*1.25);const bw=min(230,vw*.6);g.fillStyle='#1c0610b0';g.fillRect(mx-bw/2,hy+13,bw,12);g.fillStyle='#ffd76e';g.fillRect(mx-bw/2,hy+13,bw*r.hit/100,12);if(ld)txt(ld.n+' '+Math.round(ld.hit)+'%',mx,hy+44,k*.8)}
+    else txt(ld?ld.n+': '+Math.round(ld.hit)+'% through':'Hit the egg first',mx,hy,k)}}
   if(r.c===1&&r.y>T0-900&&r.y<T0+250){const p=to(wx(W.good?465:170),70,-(T0+150));p&&txt('Progesterone trail',p[0],p[1],17,'#ffd76e')}
   if(k<.3)hud(r,vx,vw,t,stage(r.y))}
  g.restore()}
@@ -831,7 +837,7 @@ function drawFilm(dt){
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0,sent=0,slow=.016,lastQ=last;
 function sim(dt){
- {const a=G.t;G.t+=dt;if(!G.demo){for(const c of[-3,-2,-1])if(a<c&&G.t>=c)sfx('count');if(a<0&&G.t>=0)sfx('go');if(!G.ck&&G.t>5&&cracked()){G.ck=1;if(G.racers.some(r=>r.own&&r.ctl!=='bot'&&r.y>15800))sfx('crack')}}}G.pud=G.pud.filter(p=>p.t>G.t);
+ {const a=G.t;G.t+=dt;if(!G.demo){for(const c of[-3,-2,-1])if(a<c&&G.t>=c)sfx('count');if(a<0&&G.t>=0)sfx('go');}}G.pud=G.pud.filter(p=>p.t>G.t);
  for(const r of G.racers)if(r.own)step(r,dt);else{const k=min(1,dt*11);r.x=lerp(r.x,r.tx+r.vx*.05,k);r.y=abs(r.ty-r.y)>500?r.ty:lerp(r.y,r.ty+r.vy*.05,k);r.a+=atan2(sin(r.ta-r.a),cos(r.ta-r.a))*k;for(const q of['sayT','rush','dash','inv','sh','rev'])r[q]=max(0,r[q]-dt)}
  if(G.demo){if(G.racers.some(r=>r.fin)||G.t>200)demo();return}
  if(!G.over&&(!net||host)){const f=G.racers.filter(r=>r.fin).map(r=>r.fin);if(f.length){G.wait=(G.wait||0)+dt;if(G.wait>.9){const m=min(...f);finish(G.racers.filter(r=>r.fin&&r.fin-m<.22).map(r=>r.id))}}}
@@ -841,6 +847,7 @@ function frame(now){
  if(net)netTick(now);
  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,VW,VH);slow=lerp(slow,dt,.03);if(slow>.03&&Q>.7&&now-lastQ>2500){Q=max(.7,Q*.82);lastQ=now;fit()}
  if(opt.mode==='tilt'){const p=(50+clamp((joy.id===null?tiltSteer():joy.x)*opt.sens,-1,1)*46).toFixed(1)+'%';$('tdot').style.left=$('tdot2').style.left=p}
+ if(!tut)$('bd').classList.toggle('pulse',!!(G&&!G.demo&&!film&&G.racers.some(r=>r.ctl==='solo'&&r.hit>0&&!r.fin&&!r.bn)));
  $('turn').hidden=!(phone&&tall()&&!upright&&G&&!G.demo&&!film&&$('results').hidden);tutTick(dt);
  ambience(dt);if(G){G.now=(G.now||0)+dt;stepBursts(dt);for(const r of G.racers){if(r.tr>0)r.tr=max(0,r.tr-dt*1.6);if(r.fl>0)r.fl=max(0,r.fl-dt)}}
  if(film)drawFilm(dt);
@@ -866,7 +873,7 @@ function finish(ids){
  const rs=G.rid;film={t:0,win,lose,k:rs%6,fut:win[0].n+' '+FUT[rs%6]+'.',done(){film=null;results(win,lose)}};
  if(!lose.length)film.done=()=>{film=null;results(win,lose)};
  $('skip').onclick=()=>{if(film){hush();if(film.t<FE&&lose.length)film.t=FE;else film.done()}};show('');$('quit').hidden=true;$('touch').hidden=true;$('tools').hidden=true}
-function award(r,i,n){return r.wrong?'Took the tube without an egg':r.die>2?'Died '+r.die+' times on the way':i===0?'Reached the zona too late':r.hit>8?'Opened the zona for someone else':r.y<6500?'Never found the cervix':r.die?'Engulfed once, kept going':i===n-1?'Lost in transit':'Swam well, still in the ditch'}
+function award(r,i,n){return r.wrong?'Took the tube without an egg':r.die>2?'Died '+r.die+' times on the way':i===0&&!r.hit?'Reached the egg too late':r.hit>60?'Nearly through the wall. '+Math.round(r.hit)+'%':r.hit>0?'Stuck in the egg wall at '+Math.round(r.hit)+'%':r.y<6500?'Never found the cervix':r.die?'Engulfed once, kept going':i===n-1?'Lost in transit':'Swam well, still in the ditch'}
 function results(win,lose){
  $('rtitle').textContent=win.length>1?'Twins!':win[0].n+' reached the egg';$('rsub').textContent=lose.length?'Everyone else is in the ditch.':'Nobody left for the ditch.';
  $('rank').innerHTML=[...win.map(r=>[r,'Won the only race that matters']),...lose.map((r,i)=>[r,award(r,i,lose.length)])].map(([r,a],i)=>`<li><i style="background:${COL[r.i%11]}"></i><span><b>${i+1}. ${esc(r.n)}</b><br><small>${a}</small></span></li>`).join('');
@@ -883,7 +890,7 @@ const TUT=[
  {b:'',t:()=>'Swim through a glowing cluster',s:'Each one gives you an item.',ok:r=>r.item>0},
  {b:'bi',t:()=>touchUI()?'Tap the yellow item button':'Press Q to use your item',s:'Speed, shield, a mucus trap, or a shock for the rival ahead.',ok:r=>r.item===0},
  {b:'brk',t:()=>touchUI()?'Hold Brake to stop and reverse':'Hold S or the Down arrow to reverse',s:'Brake while steering for a sharp turn.',ok:(r,d,m)=>(m.n=r.vy<-60?(m.n||0)+d:0)>.4},
- {b:'',end:1,t:()=>'You are ready!',s:'Yellow clouds are acid. Clear bubbles heal you. Spiky white cells eat you. At the egg, ram it together, then be the first one in.',ok:()=>false}];
+ {b:'',end:1,t:()=>'You are ready!',s:'Yellow clouds are acid. Clear bubbles heal you. Spiky white cells eat you. Hit the egg and you get stuck in its wall: hold Boost to break through before the others.',ok:()=>false}];
 let tut=null;
 function startTut(){const r=mk('p0',lp[0].n.trim()||'You',lp[0].c,0,'solo');begin(4242,[r],false,true);G.t=0;r.st=0;tut={i:-1,m:{},w:0};show('');$('tut').hidden=false;document.activeElement?.blur();tutStep()}
 function tutStep(){tut.i++;tut.m={};const q=TUT[tut.i];$('tt').textContent=q.t();$('ts').textContent=q.s;$('tdots').innerHTML=TUT.map((_,i)=>'<i class="'+(i<=tut.i?'y':'')+'"></i>').join('');$('tnext').hidden=!q.end;$('tskip').hidden=!!q.end;for(const b of['thr','wheel','bd','bi','brk'])$(b).classList.toggle('pulse',b===q.b);if(tut.i)sfx('stage');if(q.end)store('tut',1)}
@@ -965,7 +972,7 @@ function netTick(now){
   const live=new Set([uid,...P.map(p=>p.u)]);for(const r of G.racers)if(!r.own&&r.ctl==='net'&&!/^b\d$/.test(r.id)){if(live.has(r.id))r.gone=0;else if((r.gone=(r.gone||now))&&now-r.gone>1500)r.drop=1}
   G.racers=G.racers.filter(r=>!r.drop)}
  if(now-sent>(P.length>4?80:55)){sent=now;me.k=(me.k||0)+1;
-  if(G&&!G.demo){me.t=+G.t.toFixed(2);me.rs=G.rid;me.ev=G.ev;me.r=G.racers.filter(r=>r.own).map(r=>[r.id,r.x|0,r.y|0,+r.a.toFixed(2),r.vx|0,r.vy|0,r.hit,+r.fin.toFixed(3),+max(0,r.out).toFixed(2),FL.reduce((a,f,i)=>a|(r[f]>0?1<<i:0),0),r.die,r.wrong,r.trap>0?1:0,r.sayT>0?r.say:''])}
+  if(G&&!G.demo){me.t=+G.t.toFixed(2);me.rs=G.rid;me.ev=G.ev;me.r=G.racers.filter(r=>r.own).map(r=>[r.id,r.x|0,r.y|0,+r.a.toFixed(2),r.vx|0,r.vy|0,+r.hit.toFixed(1),+r.fin.toFixed(3),+max(0,r.out).toFixed(2),FL.reduce((a,f,i)=>a|(r[f]>0?1<<i:0),0),r.die,r.wrong,r.trap>0?1:0,r.sayT>0?r.say:''])}
   net.set({...me})}
  if(!$('lobby').hidden){const L=people(),h=`<li><span><small>${L.length} of 10 joined</small></span></li>`+L.map(p=>`<li><i style="background:${COL[L.indexOf(p)]}"></i><span>${esc(str(p.n))}<br><small>${CH[ch(p.c)].n}</small></span><b>${p.u===uid?'You':p.h?'Host':''}</b></li>`).join('');if(h!==who){who=h;$('who').innerHTML=h}}
 }
