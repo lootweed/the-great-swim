@@ -50,18 +50,18 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
 #touch button{position:fixed;padding:0;touch-action:none;background:#fff3ea26;border-color:#fff3ea99;color:var(--ink);font-size:15px;line-height:1.1;-webkit-touch-callout:none}
 #touch button.on{background:#fff3ea;color:#3a0b18}
 #thr{right:14px;bottom:20px;width:92px;height:112px;border-radius:18px;font-size:19px!important}
-#brk{right:114px;bottom:20px;width:70px;height:82px;border-radius:16px}
+#brk{left:14px;bottom:20px;width:80px;height:96px;font-size:17px!important;border-radius:16px}
 #bd{right:16px;bottom:144px;width:86px;height:86px;border-radius:50%;font-size:17px!important}
-#bi{right:112px;bottom:114px;width:78px;height:78px;border-radius:50%;font-size:13px!important}
+#bi{right:112px;bottom:148px;width:78px;height:78px;border-radius:50%;font-size:13px!important}
 #bi:not(.has){opacity:.45}#bi.has{background:#ffd76e;color:#3a0b18;border-color:#fff}
-#wheel{position:fixed;left:18px;bottom:22px;width:150px;height:150px;touch-action:none;pointer-events:none}
+#wheel{position:fixed;left:104px;bottom:14px;width:112px;height:112px;touch-action:none;pointer-events:none}
 #wheel svg{width:100%;height:100%;display:block}
 #tools{position:fixed;top:62px;right:10px;display:flex;gap:6px}#tools button{min-height:44px;padding:4px 12px;font-size:14px}
-.lefty #thr,.lefty #brk,.lefty #bd,.lefty #bi{right:auto}.lefty #thr{left:14px}.lefty #brk{left:114px}.lefty #bd{left:16px}.lefty #bi{left:112px}.lefty #wheel{left:auto;right:18px}
-@media(max-height:470px){#thr{height:92px;bottom:12px}#brk{bottom:12px}#bd{bottom:114px;width:78px;height:78px}#bi{bottom:102px;width:70px;height:70px}#wheel{width:124px;height:124px;bottom:14px}#tools{top:10px;right:112px}}
+.lefty #thr,.lefty #bd,.lefty #bi{right:auto}.lefty #thr{left:14px}.lefty #brk{left:auto;right:14px}.lefty #bd{left:16px}.lefty #bi{left:112px}.lefty #wheel{left:auto;right:104px}
+@media(max-height:470px){#thr{height:92px;bottom:12px}#brk{bottom:12px;height:92px;width:92px}#bd{bottom:114px;width:78px;height:78px}#bi{bottom:20px;width:76px;height:76px}#wheel{left:116px;width:124px;height:124px;bottom:12px}.lefty #wheel{right:116px}#tools{top:10px;right:112px}}
 #ctl{background:#14000a99;z-index:3}
 .meter{position:relative;height:16px;border-radius:8px;background:#fff3ea33;border:1px solid #fff3ea88}.meter i{position:absolute;top:-6px;left:50%;width:14px;height:26px;margin-left:-7px;border-radius:7px;background:#ffd76e}.meter::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:20px;background:#fff3ea}
-#tiltbar{position:fixed;left:20px;bottom:56px;width:170px;pointer-events:none;text-align:center;font-size:14px;font-weight:600}#tiltbar .meter{margin-top:12px}.lefty #tiltbar{left:auto;right:20px}
+#tiltbar{position:fixed;left:14px;bottom:134px;width:160px;pointer-events:none;text-align:center;font-size:14px;font-weight:600}#tiltbar .meter{margin-top:12px}.lefty #tiltbar{left:auto;right:14px}
 #turn{position:fixed;inset:0;z-index:4;background:#1c0610f2;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}
 #turn div{width:64px;height:112px;border:5px solid #fff3ea;border-radius:12px;animation:turn 2.2s ease-in-out infinite}@keyframes turn{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #tut{position:fixed;z-index:2;top:112px;left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 32px));background:#1c0610e6;border-radius:12px;padding:14px 16px;display:grid;gap:8px;text-align:center}
@@ -132,7 +132,7 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
   <div id="tiltbar" hidden>Tilt to steer<div class="meter"><i id="tdot"></i></div></div>
   <button id="bi">No item</button><button id="bd">Boost</button><button id="brk">Brake</button><button id="thr">Swim<br>(hold)</button>
 </div>
-<div id="tools" hidden><button class="quiet" id="gear">Gear 2</button><button class="quiet" id="cam">View</button><button class="quiet" id="opt">Controls</button></div>
+<div id="tools" hidden><button class="quiet" id="cam">View</button><button class="quiet" id="opt">Controls</button></div>
 <div id="turn" hidden><div></div><h2>Turn your phone sideways</h2><p>If the screen doesn't turn, switch off rotation lock on your phone.</p><button id="upright">Play upright</button></div>
 <div id="tut" hidden><div id="tdots"></div><b id="tt"></b><small id="ts"></small><div class="row"><button id="tskip">Skip tutorial</button><button class="go" id="tnext" hidden>Start a race</button></div></div>
 <div class="screen" id="ctl" hidden><div class="panel">
@@ -146,7 +146,7 @@ claude-share{position:fixed;top:12px;right:110px;--claude-color:#fff3ea}
   <label class="ck" for="auto"><input type="checkbox" id="auto">Swim forward by itself</label>
   <label class="ck" for="aitem"><input type="checkbox" id="aitem">Use items by itself</label>
   <label class="ck" for="lefty"><input type="checkbox" id="lefty">Left-handed buttons</label>
-  <small id="keyhelp">Laptop: W or Up swims, S brakes, A and D steer, hold E or Space to boost, Q uses the item, 1 2 3 change gear, C changes the view.</small>
+  <small id="keyhelp">Laptop: W or Up swims, S brakes, A and D steer, hold E or Space to boost, Q uses the item, C changes the view.</small>
   <button class="go" id="ctldone">Done</button>
 </div></div>
 <button class="quiet" id="quit" hidden>Quit</button>
@@ -336,13 +336,13 @@ function step(r,dt){
  if(r.fin)return;
  if(r.out>0){r.out-=dt;if(r.out<=0){r.y=r.to;if(r.tx0){r.x=r.tx0;r.tx0=0}const c=chan(r.x,r.y);r.x=clamp(r.x,c[0]+20,c[1]-20);r.vx=r.vy=0;r.hp=C.hp;r.inv=1.8}return}
  const inp=t<0?{x:0,y:0}:r.ctl==='bot'?bot(r,dt):input(r.ctl);
- let ix=inp.x,iy=inp.y;if(inp.a&&hypot(ix,iy)<.15)iy=1;const gr=r.ctl==='solo'?gear:2,brake=iy<-.3;if(r.ctl==='solo'&&opt.aitem&&r.item&&!r.rev)use(r);if(r.rev>0){ix=-ix;iy=-iy}
+ let ix=inp.x,iy=inp.y;if(inp.a&&hypot(ix,iy)<.15)iy=1;const brake=iy<-.3;if(r.ctl==='solo'&&opt.aitem&&r.item&&!r.rev)use(r);if(r.rev>0){ix=-ix;iy=-iy}
  const S=stage(r.y);if(S>r.st){r.st=S;r.stT=t;if(!G.demo&&!G.tut&&r.ctl!=='bot'&&S>(G.told??-1)){G.told=S;tell(ST[S].n+'. '+ST[S].j,false,'s'+S)}if(S)sfx('stage',r)}
- r.en=min(100,r.en+dt*(S>=6?38:16)*[0,1.4,1,.75][gr]);
+ r.en=min(100,r.en+dt*(S>=6?38:16));
  // holding boost keeps it burning, rests when empty, and starts again by itself; it also wriggles out of crypts
  r.hb=inp.a&&r.pa?(r.hb||0)+dt:0;if(r.trap>0&&r.hb>0)r.trap-=dt*1.3;
- if(r.hb>.12&&t>=0&&r.trap<=0){if(r.bn&&r.en<=1)r.bn=0;else if(!r.bn&&r.en>26)r.bn=1}else r.bn=0;
- if(r.bn){r.en=max(0,r.en-dt*(S>=6?70:46));r.dash=max(r.dash,.12)}
+ if(r.hb>.12&&t>=0&&r.trap<=0)r.bn=1;else r.bn=0;
+ if(r.bn){r.en=max(0,r.en-dt*(S>=6?60:36));r.dash=max(r.dash,.12)}
  if(inp.a&&!r.pa)r.db=.18;else r.db=max(0,(r.db||0)-dt);
  if(r.db>0){
   if(r.trap>0){r.trap-=.3;r.db=0;sfx('mash',r)}
@@ -350,7 +350,7 @@ function step(r,dt){
  if(inp.i&&!r.pi)use(r);r.pa=inp.a;r.pi=inp.i;
  if(r.c===3&&t>0){r.luck-=dt;if(r.luck<=0){r.luck=20;if(!r.item)give(r)}}
  if(r.trap>0){r.trap-=dt;r.vx=r.vy=0;return}
- let sp=250*C.sp*(r.rush>0?1.6:1)*(r.bn?1.5:1)*[0,.8,1,1.12][gr],slow=1,fx=0,fy=0;
+ let sp=250*C.sp*(r.rush>0?1.6:1)*(r.bn?lerp(1.22,1.5,clamp(r.en/15,0,1)):1),slow=1,fx=0,fy=0;
  if(S===1)hurt(r,2.2*dt);else if(t>0)r.hp=min(C.hp,r.hp+5*dt);
  if(S===4)fy+=squeeze(t)*170;
  if(S===5)fy-=30;
@@ -371,7 +371,7 @@ function step(r,dt){
  for(const q of G.racers)if(q!==r&&q.out<=0&&!q.fin){const d=hypot(r.x-q.x,r.y-q.y);if(d<34&&t>0){const u=(r.x-q.x)/(d||1),v=(r.y-q.y)/(d||1),m=CH[q.c].m/C.m*(q.dash>0?2:1)*90;r.vx+=u*m*dt*12;r.vy+=v*m*dt*12}}
  const l=hypot(ix,iy);if(l>1){ix/=l;iy/=l}
  let wx=ix*sp,wy=iy*sp;if(l<.15&&t>0){wx=0;wy=sp*.35}
- const k=1-Math.exp(-dt*(r.bn?4.6*C.tu:r.dash>0?2.2:6*C.tu)*[0,1.6,1,.68][gr]*(brake?1.5:1));
+ const k=1-Math.exp(-dt*(r.bn?4.6*C.tu:r.dash>0?2.2:6*C.tu)*(brake?1.5:1));
  r.vx=lerp(r.vx,wx,k);r.vy=lerp(r.vy,wy,k);
  let nx=r.x+(r.vx*slow+fx)*dt,ny=r.y+(r.vy*slow+fy)*dt;ny=max(-60,ny);
  // walls
@@ -426,12 +426,15 @@ function input(k,m){
   if(!$('touch').hidden){const go=btn.t||boost||opt.auto;if(opt.mode==='stick'){x+=joy.x;y+=btn.b?-.9:joy.id===null?(go?1:.35):go?max(joy.y,.6):joy.y}else{x+=clamp((opt.mode==='tilt'&&joy.id===null?tiltSteer():joy.x)*opt.sens,-1,1)*1.35;y+=btn.b?-.9:go?1:.35}}
   const q={x:clamp(x,-1.35,1.35),y:clamp(y,-1,1),a:boost,i:a.i||b.i||p.i||btn.i||btn.ti};btn.ta=btn.ti=false;return q}
  const K=KEYS[k],h=c=>hit(c)?1:0,p=m?{x:0,y:0}:pad(k);return{x:clamp(h(K.r)-h(K.l)+p.x,-1,1),y:clamp(h(K.u)-h(K.d)+p.y,-1,1),a:!!h(K.a)||!!p.a,i:!!h(K.i)||!!p.i}}
-const opt={mode:store('mode')||'wheel',sens:+(store('sens')||1),auto:store('auto')==='1',aitem:store('aitem')==='1',lefty:store('lefty')==='1'};let camV=+(store('cam')||0)%3,gear=2;
+const opt={mode:store('mode')||'wheel',sens:+(store('sens')||1),auto:store('auto')==='1',aitem:store('aitem')==='1',lefty:store('lefty')==='1'};let camV=+(store('cam')||0)%3;
 cv.addEventListener('pointerdown',e=>{if(joy.id===null){const half=e.clientX<innerWidth/2;if(opt.mode!=='stick'&&half===opt.lefty)return;joy.id=e.pointerId;joy.sx=joy.px=e.clientX;joy.sy=joy.py=e.clientY}});
 addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let x=e.clientX-joy.sx,y=e.clientY-joy.sy;if(opt.mode!=='stick'){joy.x=clamp(x/62,-1,1);if(abs(x)>62)joy.sx=e.clientX-62*Math.sign(x);return}const d=hypot(x,y);if(d>46){joy.sx+=x*(1-46/d);joy.sy+=y*(1-46/d);x*=46/d;y*=46/d}joy.x=x/46;joy.y=-y/46});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}});
 // held buttons keep working when the thumb slides off them
-for(const[id,k,t]of[['thr','t'],['brk','b'],['bd','a','ta'],['bi','i','ti']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();btn[k]=true;if(t)btn[t]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{btn[k]=false;b.classList.remove('on')})}
+for(const[id,k,t]of[['thr','t'],['brk','b'],['bd','a','ta'],['bi','i','ti']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();btn[k]=true;if(t)btn[t]=true;b.classList.add('on');if(id==='brk'&&joy.id===null&&opt.mode!=='tilt'){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY}try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{btn[k]=false;b.classList.remove('on')})}
+{let sl=null;const over=e=>{const q=$('bd').getBoundingClientRect(),w=$('thr').getBoundingClientRect(),m=(q.bottom+w.top)/2;return e.clientY<m};
+$('thr').addEventListener('pointerdown',e=>{sl=e.pointerId});$('thr').addEventListener('pointermove',e=>{if(e.pointerId!==sl)return;const o=over(e);btn.a=o;$('bd').classList.toggle('on',o)});for(const n of['pointerup','pointercancel','lostpointercapture'])$('thr').addEventListener(n,()=>{if(sl!==null){sl=null;btn.a=false;$('bd').classList.remove('on')}});
+$('bd').addEventListener('pointermove',e=>{if(!$('bd').hasPointerCapture(e.pointerId))return;const o=over(e);btn.a=o;btn.t=!o;$('bd').classList.toggle('on',o);$('thr').classList.toggle('on',!o)});for(const n of['pointerup','pointercancel','lostpointercapture'])$('bd').addEventListener(n,()=>{if(sl===null){btn.t=false;$('thr').classList.remove('on')}})}
 // tilt: the way the phone is held when the race starts counts as straight ahead
 const tilt={v:0,z:null,on:false,seen:0,mo:0},ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),phone=matchMedia('(pointer:coarse)').matches;
 const tiltZero=()=>{tilt.z=null},ang=()=>((screen.orientation?.angle??window.orientation??0)+360)%360;
@@ -457,9 +460,8 @@ function ctlDraw(){for(const b of $('mode').children)b.setAttribute('aria-presse
 $('mode').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m,true)};$('sens').oninput=e=>{opt.sens=+e.target.value;store('sens',opt.sens)};for(const k of['auto','aitem','lefty'])$(k).onchange=e=>{opt[k]=e.target.checked;store(k,opt[k]?1:0);ctlDraw()};
 $('centre').onclick=()=>{tiltZero();$('mnote').textContent='Done. This is straight ahead now.'};
 $('opt').onclick=$('ctlhome').onclick=()=>{$('mnote').textContent='';ctlDraw();$('ctl').hidden=false};$('ctldone').onclick=()=>$('ctl').hidden=true;
-const setGear=g=>{gear=clamp(g,1,3);$('gear').textContent='Gear '+gear};$('gear').onclick=()=>setGear(gear%3+1);
 const setCam=()=>{camV=(camV+1)%3;store('cam',camV)};$('cam').onclick=setCam;
-addEventListener('keydown',e=>{if(!G||G.demo||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyC')setCam();if(/^Digit[123]$/.test(e.code))setGear(+e.code[5])});
+addEventListener('keydown',e=>{if(!G||G.demo||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyC')setCam();});
 ctlDraw();if(opt.mode==='tilt'){setMode('tilt',0);document.addEventListener('click',()=>{if(opt.mode==='tilt'&&!tilt.seen)setMode('tilt',true)},{once:true})}
 document.addEventListener('contextmenu',e=>{if(G&&!G.demo)e.preventDefault()});
 
@@ -856,7 +858,7 @@ setInterval(()=>{if(!net)return;const now=performance.now();let d=min(1.5,(now-l
 /* ---------- screens ---------- */
 const scr=['home','local','online','lobby','results'];
 const show=id=>{for(const s of scr)$(s).hidden=s!==id;$('quit').hidden=!!id;{const race=!id&&!film&&G&&!G.demo;$('touch').hidden=!(race&&matchMedia('(pointer:coarse)').matches);$('tools').hidden=!race;if(!race)$('ctl').hidden=true;else tiltZero()}document.querySelector('claude-share').hidden=!id;$('skip').hidden=!film;if(id&&!matchMedia('(pointer:coarse)').matches)[...$(id).querySelectorAll('button.go')].find(b=>!b.hidden)?.focus({preventScroll:true})};
-function begin(seed,racers,demo,tu){if(!tu&&tut)endTut();build(seed);if(tu){W.o=W.o.filter(o=>o.y>2950&&o.k!=='sign');for(let y=800;y<2600;y+=300)for(const x of[230,320,410])W.o.push({k:'box',x,y,r:20,p:x+y});W.o.forEach((o,n)=>o.n=n)}build3();G={tut:!!tu,t:demo?0:-3.4,racers,ev:[],pud:[],seen:new Set,demo,rid:seed};film=null;joy.x=joy.y=0;btn.a=btn.i=btn.t=btn.b=btn.ta=btn.ti=false;setGear(2);down.clear();tap.clear()}
+function begin(seed,racers,demo,tu){if(!tu&&tut)endTut();build(seed);if(tu){W.o=W.o.filter(o=>o.y>2950&&o.k!=='sign');for(let y=800;y<2600;y+=300)for(const x of[230,320,410])W.o.push({k:'box',x,y,r:20,p:x+y});W.o.forEach((o,n)=>o.n=n)}build3();G={tut:!!tu,t:demo?0:-3.4,racers,ev:[],pud:[],seen:new Set,demo,rid:seed};film=null;joy.x=joy.y=0;btn.a=btn.i=btn.t=btn.b=btn.ta=btn.ti=false;down.clear();tap.clear()}
 let dn=0;function demo(){begin(floor(random()*1e9),[0,1,2,3].map(i=>mk('d'+i,CH[i].n,i,i,'bot')),true);const y=[15500,8950,300][dn++%3];G.racers.forEach((r,i)=>{r.y=y+i%2*70+i*20;r.st=stage(y)})}
 function finish(ids){
  G.over=true;const all=[...G.racers].sort((a,b)=>prog(b)-prog(a)),win=all.filter(r=>ids.includes(r.id)),lose=all.filter(r=>!ids.includes(r.id));
@@ -877,7 +879,7 @@ const touchUI=()=>!$('touch').hidden;
 const TUT=[
  {b:'thr',t:()=>touchUI()?'Hold Swim to move':'Hold W or the Up arrow to swim',s:'Let go and you only drift.',ok:(r,d,m)=>(m.n=r.vy>170?(m.n||0)+d:0)>.7},
  {b:'wheel',t:()=>!touchUI()?'Steer with A and D, or the arrows':opt.mode==='tilt'?'Tilt your phone left, then right':opt.mode==='stick'?'Drag your thumb left, then right':'Slide your thumb on the wheel, left then right',s:'Keep swimming while you steer.',ok:(r,d,m)=>{if(r.vx<-80)m.l=1;if(r.vx>80)m.r=1;return m.l&&m.r}},
- {b:'bd',t:()=>touchUI()?'Now hold Boost':'Now hold E or Space to boost',s:'It burns the yellow bar, rests, then starts again by itself.',ok:(r,d,m)=>(m.n=(m.n||0)+(r.bn?d:0))>.9},
+ {b:'bd',t:()=>touchUI()?'Now hold Boost':'Now hold E or Space to boost',s:'Keep holding, no tapping. Full power while the yellow bar lasts, then a softer push. Let go to refill it.',ok:(r,d,m)=>(m.n=(m.n||0)+(r.bn?d:0))>.9},
  {b:'',t:()=>'Swim through a glowing cluster',s:'Each one gives you an item.',ok:r=>r.item>0},
  {b:'bi',t:()=>touchUI()?'Tap the yellow item button':'Press Q to use your item',s:'Speed, shield, a mucus trap, or a shock for the rival ahead.',ok:r=>r.item===0},
  {b:'brk',t:()=>touchUI()?'Hold Brake to stop and reverse':'Hold S or the Down arrow to reverse',s:'Brake while steering for a sharp turn.',ok:(r,d,m)=>(m.n=r.vy<-60?(m.n||0)+d:0)>.4},
